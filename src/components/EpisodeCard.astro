@@ -1,0 +1,48 @@
+---
+import PlayArrowIcon from './PlayArrowIcon.astro';
+import type { KochieEpisode } from '../data/kochieEpisodes';
+
+interface Props {
+	episode: KochieEpisode;
+	/** Shows the episode as the large card at the top of the list. */
+	featured?: boolean;
+}
+
+const { episode, featured = false } = Astro.props;
+
+const playerTitle = `Kochie with ${episode.guest}: ${episode.title}`;
+const isAvailable = episode.videoUrl !== '';
+---
+
+<article class:list={['ep-card', { featured }]} id={episode.slug}>
+	{
+		isAvailable ? (
+			<div class="ep-player has-poster" data-episode-player data-src={episode.videoUrl} data-start="0" data-title={playerTitle}>
+				<img class="ep-thumb" src={episode.posterUrl} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+				<div class="ep-poster">
+					<span>KOCHIE WITH</span>
+					<strong>{episode.guest}</strong>
+				</div>
+				<button class="ep-play" type="button" data-episode-play aria-label={`Play ${playerTitle}`}>
+					<PlayArrowIcon />
+				</button>
+				<span class="ep-duration">{episode.duration}</span>
+				<p class="episode-error" data-episode-error role="alert" hidden>
+					Sorry, the video could not be loaded. Please try again.
+				</p>
+			</div>
+		) : (
+			<div class="ep-player">
+				<div class="ep-poster">
+					<span>KOCHIE WITH</span>
+					<strong>{episode.guest}</strong>
+				</div>
+				<span class="ep-soon">Coming soon</span>
+			</div>
+		)
+	}
+	<div class="ep-body">
+		<small>Kochie with {episode.guest}</small>
+		<h3>{episode.title}</h3>
+	</div>
+</article>

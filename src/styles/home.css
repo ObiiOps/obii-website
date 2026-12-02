@@ -172,3 +172,15 @@
 .storytop video{position:absolute;inset:0;width:100%;height:100%;background:#000}
 .storytop .episode-error{position:absolute;left:28px;right:28px;bottom:18px;z-index:2;color:#fff;font-size:12px;text-align:center}
 @media(prefers-reduced-motion:reduce){.storytop button.round-video{transition:none}.storytop button.round-video:hover{transform:none}}
+/* Homepage entry to the Kochie interviews page. */
+.kochie-band{background:#f1efff;border-bottom:1px solid #e0defa;padding:16px 0}
+.kochie-band-inner{display:flex;align-items:center;gap:16px}
+.kochie-band img{width:52px;height:52px;flex-shrink:0;border-radius:50%;object-fit:cover;object-position:center 10%;border:2px solid #fff}
+.kochie-band-copy{flex:1;min-width:0}
+.kochie-band-copy span{display:block;font-size:10px;font-weight:800;letter-spacing:1.4px;color:#6256e7}
+.kochie-band-copy p{margin:2px 0 0;font-size:15px;color:#2a3559}
+.kochie-band-copy strong{color:#101a3a}
+.kochie-band-link{flex-shrink:0;padding:11px 16px;border-radius:10px;background:#fff;border:1px solid #d6d2fb;color:#4233bc;font-size:13px;font-weight:780;white-space:nowrap}
+.kochie-band-link:hover{background:#f8f7ff}
+.kochie-band-link:focus-visible{outline:3px solid #5148dd;outline-offset:3px}
+@media(max-width:720px){.kochie-band-inner{flex-wrap:wrap;gap:12px}.kochie-band-copy p{font-size:14px}.kochie-band-link{width:100%;text-align:center}}
