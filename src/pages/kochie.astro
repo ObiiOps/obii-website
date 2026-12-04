@@ -1,0 +1,111 @@
+---
+import SubPage from '../layouts/SubPage.astro';
+import EpisodeCard from '../components/EpisodeCard.astro';
+import { KOCHIE_EPISODES } from '../data/kochieEpisodes';
+import { appRegisterUrl } from '../lib/app';
+import '../styles/episodes.css';
+
+const title = "Highlights from Kochie's exclusive interviews | OBII";
+const description =
+	"Watch highlights from David Koch's exclusive interviews with seven Australian market experts, then research what experts have said about the shares you follow with a 7-day free trial of OBII.";
+
+const [featuredEpisode, ...otherEpisodes] = KOCHIE_EPISODES;
+---
+
+<SubPage title={title} description={description}>
+	<section slot="hero" class="hero">
+		<div class="wrap hero-grid">
+			<div>
+				<div class="eyebrow light">HIGHLIGHTS FROM KOCHIE'S EXCLUSIVE INTERVIEWS</div>
+				<h1>Kochie asks the questions. <em>The experts explain their thinking.</em></h1>
+				<p class="lede">
+					David “Kochie” Koch sits down with seven Australian market experts to talk through how they invest and what
+					they are watching. Watch the highlights here, then use OBII to research what experts have said about the
+					shares you follow.
+				</p>
+				<div class="hero-actions">
+					<a class="btn" href={appRegisterUrl} data-cta-purpose="start_trial" data-cta-placement="kochie_hero">
+						Try OBII free for 7 days <span>→</span>
+					</a>
+					<a class="btn ghost" href="#interviews" data-cta-purpose="watch_interviews" data-cta-placement="kochie_hero">
+						Watch the highlights ↓
+					</a>
+				</div>
+				<p class="promise">7 days free · No credit card required · Your choice to subscribe</p>
+				<div class="mini-proof"><span>Seven experts</span><span>Free to watch</span><span>Your decision</span></div>
+			</div>
+			<div class="hero-art" style="padding:13px">
+				<figure class="kochie-portrait">
+					<img src="/images/kochie.jpg" alt="David Koch" width="750" height="999" />
+					<figcaption><strong>David “Kochie” Koch</strong><span>ausbiz</span></figcaption>
+				</figure>
+			</div>
+		</div>
+	</section>
+	<div class="brandstrip">
+		<div class="wrap brandstrip-inner">
+			<img src="/images/ausbiz_logo.png" alt="ausbiz" />
+			<span><strong>Real broadcasters. Real market conversations.</strong> OBII is the research membership built around those perspectives.</span>
+		</div>
+	</div>
+	<main>
+		<section class="section" id="interviews">
+			<div class="wrap">
+				<div class="section-head">
+					<div class="eyebrow">THE HIGHLIGHTS</div>
+					<h2>Seven conversations with Kochie.</h2>
+					<p>Short highlights, free to watch. Press play on any clip to start.</p>
+				</div>
+				<div class="ep-grid">
+					{featuredEpisode && <EpisodeCard episode={featuredEpisode} featured />}
+					{otherEpisodes.map((episode) => <EpisodeCard episode={episode} />)}
+				</div>
+			</div>
+		</section>
+		<section class="section alt">
+			<div class="wrap">
+				<div class="section-head">
+					<div class="eyebrow">FROM WATCHING TO RESEARCHING</div>
+					<h2>Heard something worth a closer look?</h2>
+					<p>OBII helps you research expert commentary on the shares you follow, with the original source one click away.</p>
+				</div>
+				<div class="cols3">
+					<article class="info-card">
+						<div class="iconbox">⌕</div>
+						<h3>Find the expert</h3>
+						<p>Search a real name or a company and see relevant commentary in the research record.</p>
+					</article>
+					<article class="info-card">
+						<div class="iconbox">↗</div>
+						<h3>Check the interview</h3>
+						<p>Keep the expert's original words and dated source at the centre of the research.</p>
+					</article>
+					<article class="info-card">
+						<div class="iconbox">◎</div>
+						<h3>Follow the people</h3>
+						<p>Follow the experts you trust and return as new source-linked commentary appears.</p>
+					</article>
+				</div>
+			</div>
+		</section>
+		<section class="section small">
+			<div class="wrap">
+				<div class="cta-panel">
+					<div>
+						<h2>Research what the experts said. Keep your own judgement.</h2>
+						<p>7 days free. No credit card required. Your choice to subscribe.</p>
+					</div>
+					<a class="btn" href={appRegisterUrl} data-cta-purpose="start_trial" data-cta-placement="kochie_closing">
+						Try OBII free for 7 days →
+					</a>
+				</div>
+			</div>
+		</section>
+	</main>
+</SubPage>
+
+<script>
+	import { initEpisodePlayers } from '../scripts/episodePlayer';
+
+	initEpisodePlayers();
+</script>
