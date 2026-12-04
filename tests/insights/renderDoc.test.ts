@@ -59,6 +59,61 @@ describe('renderDoc', () => {
 		assert.equal(renderDoc(doc(callout)), '<p>Still shown</p>');
 	});
 
+	it('draws a body image from the article media with its caption and layout', () => {
+		const media = { 'img-1': { url: 'https://media.example.com/a.webp', alt: '', width: 1600, height: 900 } };
+		const figure = { type: 'obiiFigure', attrs: { mediaRef: 'img-1', alt: 'A "chart"', caption: 'Spend <by> year', layout: 'wide' } };
+		assert.equal(
+			renderDoc(doc(figure), media),
+			'<figure class="prose-figure" data-layout="wide"><img src="https://media.example.com/a.webp" alt="A &quot;chart&quot;" width="1600" height="900" loading="lazy" decoding="async"><figcaption>Spend &lt;by&gt; year</figcaption></figure>',
+		);
+	});
+
+	it('leaves out the caption when there is none and falls back to the regular layout', () => {
+		const media = { 'img-1': { url: 'https://media.example.com/a.webp', alt: '' } };
+		const figure = { type: 'obiiFigure', attrs: { mediaRef: 'img-1', layout: 'sideways' } };
+		assert.equal(
+			renderDoc(doc(figure), media),
+			'<figure class="prose-figure" data-layout="regular"><img src="https://media.example.com/a.webp" alt="" loading="lazy" decoding="async"></figure>',
+		);
+	});
+
+	it('drops a body image whose file is not in the article media', () => {
+		const figure = { type: 'obiiFigure', attrs: { mediaRef: 'missing', caption: 'Gone' } };
+		assert.equal(renderDoc(doc(figure), {}), '');
+		assert.equal(renderDoc(doc(figure)), '');
+	});
+
+	it('renders a table inside a scrolling wrapper with header cells and whole-number spans', () => {
+		const cell = (type: string, value: string, attrs?: Record<string, unknown>) => ({ type, attrs, content: [paragraph(text(value))] });
+		const table = {
+			type: 'table',
+			content: [
+				{ type: 'tableRow', content: [cell('tableHeader', 'Year', { colspan: 2, rowspan: 1 }), cell('tableHeader', 'Spend', { colspan: '3"x' })] },
+				{ type: 'tableRow', content: [cell('tableCell', '2026'), cell('tableCell', '<b>')] },
+			],
+		};
+		assert.equal(
+			renderDoc(doc(table)),
+			'<div class="prose-table"><table><tbody><tr><th colspan="2"><p>Year</p></th><th><p>Spend</p></th></tr><tr><td><p>2026</p></td><td><p>&lt;b&gt;</p></td></tr></tbody></table></div>',
+		);
+	});
+
+	it('renders a code block', () => {
+		const code = { type: 'codeBlock', content: [text('a < b')] };
+		assert.equal(renderDoc(doc(code)), '<pre><code>a &lt; b</code></pre>');
+	});
+
+	it('starts a numbered list where the writer started it', () => {
+		const item = { type: 'listItem', content: [paragraph(text('Four'))] };
+		assert.equal(renderDoc(doc({ type: 'orderedList', attrs: { start: 4 }, content: [item] })), '<ol start="4"><li><p>Four</p></li></ol>');
+		assert.equal(renderDoc(doc({ type: 'orderedList', attrs: { start: 1 }, content: [item] })), '<ol><li><p>Four</p></li></ol>');
+	});
+
+	it('marks the brand divider so it can be styled', () => {
+		assert.equal(renderDoc(doc({ type: 'horizontalRule', attrs: { variant: 'brand' } })), '<hr class="brand">');
+		assert.equal(renderDoc(doc({ type: 'horizontalRule', attrs: { variant: '"><script>' } })), '<hr>');
+	});
+
 	it('returns nothing for a missing or malformed document', () => {
 		assert.equal(renderDoc(undefined), '');
 		assert.equal(renderDoc('text'), '');

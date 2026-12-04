@@ -38,7 +38,7 @@ const { article, moreArticles } = Astro.props;
 
 const path = articlePath(article.slug);
 const title = article.metaTitle.includes(SITE_NAME) ? article.metaTitle : `${article.metaTitle} | ${SITE_NAME}`;
-const bodyHtml = renderDoc(article.doc);
+const bodyHtml = renderDoc(article.doc, article.media);
 const jsonLd = [
 	breadcrumbSchema(
 		[

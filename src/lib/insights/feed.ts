@@ -35,6 +35,8 @@ export interface ArticleSummary {
 export interface Article extends ArticleSummary {
 	/** The body as a tree of blocks. Turn it into HTML with renderDoc. */
 	doc: unknown;
+	/** Pictures used in the body, by the reference each picture block carries. */
+	media: Readonly<Record<string, ArticleImage>>;
 	region: string;
 	metaTitle: string;
 	metaDescription: string;
@@ -71,6 +73,15 @@ function parseImage(value: unknown): ArticleImage | null {
 	const url = optionalText(image.url);
 	if (!url.startsWith('https://')) return null;
 	return { url, alt: optionalText(image.alt), width: positiveNumber(image.width), height: positiveNumber(image.height) };
+}
+
+function parseMedia(value: unknown): Record<string, ArticleImage> {
+	if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+	const images = Object.entries(value).flatMap(([ref, item]) => {
+		const image = parseImage(item);
+		return image ? [[ref, image] as const] : [];
+	});
+	return Object.fromEntries(images);
 }
 
 function parseSlug(record: FeedRecord): string {
@@ -110,6 +121,7 @@ export function parseArticle(value: unknown): Article {
 	return {
 		...summary,
 		doc: record.doc,
+		media: parseMedia(record.media),
 		region: optionalText(record.region),
 		metaTitle: optionalText(record.meta_title) || summary.title,
 		metaDescription: optionalText(record.meta_description) || summary.excerpt,

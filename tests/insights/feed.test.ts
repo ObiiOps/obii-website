@@ -68,6 +68,20 @@ describe('parseArticle', () => {
 		assert.equal(article.region, '');
 	});
 
+	it('reads the body images and leaves out any that are not secure', () => {
+		const media = {
+			'img-1': { url: 'https://media.example.com/a.webp', width: 1600, height: 900 },
+			'img-2': { url: 'http://media.example.com/b.webp' },
+			'img-3': 'not an image',
+		};
+		const article = parseArticle(summary({ doc: { type: 'doc', content: [] }, media }));
+		assert.deepEqual(article.media, { 'img-1': { url: 'https://media.example.com/a.webp', alt: '', width: 1600, height: 900 } });
+	});
+
+	it('gives an article with no body images an empty set', () => {
+		assert.deepEqual(parseArticle(summary({ doc: { type: 'doc', content: [] } })).media, {});
+	});
+
 	it('refuses an article with no body', () => {
 		assert.throws(() => parseArticle(summary()), /body/);
 	});
