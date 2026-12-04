@@ -5,7 +5,7 @@
  * instead of going live with missing or broken articles.
  */
 
-export const INSIGHTS_FEED_URL = 'https://obii-ai-c2ac4e78.base44.app/functions/publicArticles';
+export const INSIGHTS_FEED_URL = 'https://editorial-creation-obii.base44.app/functions/publicArticles';
 export const INSIGHTS_PATH = '/insights/';
 
 const REQUEST_TIMEOUT_MS = 20_000;
