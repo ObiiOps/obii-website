@@ -156,7 +156,8 @@
 
 /* Mobile navigation menu: same pattern as the content pages. */
 .menu{display:none}
-@media(max-width:720px){.menu{display:block;position:relative}.menu summary{list-style:none;font-size:19px;color:#fff;padding:4px 7px;cursor:pointer}.menu summary::-webkit-details-marker{display:none}.menu .menu-panel{position:absolute;right:0;top:38px;width:210px;background:#161c47;border:1px solid #343e82;border-radius:12px;padding:13px;box-shadow:0 15px 35px #090c27;display:grid;gap:10px;font-size:13px;z-index:22}.menu .menu-panel a{padding:5px}.navactions{gap:8px}}
+/* The six menu links stop fitting beside the logo and buttons below about 900px, so the menu button takes over there. */
+@media(max-width:900px){.navlinks,.signin{display:none}.menu{display:block;position:relative}.menu summary{list-style:none;font-size:19px;color:#fff;padding:4px 7px;cursor:pointer}.menu summary::-webkit-details-marker{display:none}.menu .menu-panel{position:absolute;right:0;top:38px;width:210px;background:#161c47;border:1px solid #343e82;border-radius:12px;padding:13px;box-shadow:0 15px 35px #090c27;display:grid;gap:10px;font-size:13px;z-index:22}.menu .menu-panel a{padding:5px}.navactions{gap:8px}}
 
 /* FAQ accordion: each item opens and closes. */
 .faqitem summary{display:block;list-style:none;cursor:pointer}
@@ -172,3 +173,4 @@
 .storytop video{position:absolute;inset:0;width:100%;height:100%;background:#000}
 .storytop .episode-error{position:absolute;left:28px;right:28px;bottom:18px;z-index:2;color:#fff;font-size:12px;text-align:center}
 @media(prefers-reduced-motion:reduce){.storytop button.round-video{transition:none}.storytop button.round-video:hover{transform:none}}
+@media(min-width:721px) and (max-width:1200px){.brand{min-width:0}.brand img{width:140px}.navlinks{gap:14px}.navactions{gap:14px}.navlinks a,.signin{white-space:nowrap}}
