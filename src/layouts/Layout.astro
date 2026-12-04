@@ -14,6 +14,7 @@ import {
 	organizationSchema,
 	websiteSchema,
 	type JsonLd,
+	type SocialImage,
 } from '../lib/seo';
 
 interface Props {
@@ -23,6 +24,12 @@ interface Props {
 	noindex?: boolean;
 	/** Extra structured data for this page, added after the site-wide entries. */
 	jsonLd?: readonly JsonLd[];
+	/** Image shown when the page is shared. Defaults to the site image. */
+	ogImage?: SocialImage;
+	ogType?: 'website' | 'article';
+	/** Title and description shown when the page is shared. Default to the page's own. */
+	socialTitle?: string;
+	socialDescription?: string;
 	/** Loads the additional font families used only by the archived homepage drafts. */
 	extraFonts?: boolean;
 }
@@ -36,12 +43,16 @@ const {
 	description = DEFAULT_DESCRIPTION,
 	noindex = false,
 	jsonLd = [],
+	ogImage,
+	ogType = 'website',
+	socialTitle = title,
+	socialDescription = description,
 	extraFonts = false,
 } = Astro.props;
 
 const site = Astro.site ?? Astro.url;
 const canonicalUrl = absoluteUrl(Astro.url.pathname, site);
-const ogImageUrl = absoluteUrl(DEFAULT_OG_IMAGE.path, site);
+const socialImage: SocialImage = ogImage ?? { ...DEFAULT_OG_IMAGE, url: absoluteUrl(DEFAULT_OG_IMAGE.path, site) };
 const fontFamilies = extraFonts ? `${EXTRA_FONTS}&${BASE_FONTS}` : BASE_FONTS;
 const fontsUrl = `https://fonts.googleapis.com/css2?${fontFamilies}&display=swap`;
 const robots = noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
@@ -65,20 +76,20 @@ const structuredData = [organizationSchema(site), websiteSchema(site), ...jsonLd
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/site.webmanifest" />
 
-		<meta property="og:type" content="website" />
+		<meta property="og:type" content={ogType} />
 		<meta property="og:site_name" content={SITE_NAME} />
 		<meta property="og:locale" content={SITE_LOCALE} />
-		<meta property="og:title" content={title} />
-		<meta property="og:description" content={description} />
+		<meta property="og:title" content={socialTitle} />
+		<meta property="og:description" content={socialDescription} />
 		<meta property="og:url" content={canonicalUrl} />
-		<meta property="og:image" content={ogImageUrl} />
-		<meta property="og:image:width" content={String(DEFAULT_OG_IMAGE.width)} />
-		<meta property="og:image:height" content={String(DEFAULT_OG_IMAGE.height)} />
-		<meta property="og:image:alt" content={DEFAULT_OG_IMAGE.alt} />
+		<meta property="og:image" content={socialImage.url} />
+		{socialImage.width && <meta property="og:image:width" content={String(socialImage.width)} />}
+		{socialImage.height && <meta property="og:image:height" content={String(socialImage.height)} />}
+		{socialImage.alt && <meta property="og:image:alt" content={socialImage.alt} />}
 		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content={title} />
-		<meta name="twitter:description" content={description} />
-		<meta name="twitter:image" content={ogImageUrl} />
+		<meta name="twitter:title" content={socialTitle} />
+		<meta name="twitter:description" content={socialDescription} />
+		<meta name="twitter:image" content={socialImage.url} />
 
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

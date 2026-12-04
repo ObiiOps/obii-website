@@ -1,0 +1,53 @@
+---
+import SubPage from '../../layouts/SubPage.astro';
+import InsightCard from '../../components/InsightCard.astro';
+import { appRegisterUrl } from '../../lib/app';
+import { INSIGHTS_PATH, fetchArticleSummaries } from '../../lib/insights/feed';
+import { breadcrumbSchema } from '../../lib/seo';
+import '../../styles/insights.css';
+
+const title = 'Insights | OBII';
+const description = 'Articles and analysis from the OBII team on markets, technology and regulation.';
+
+const [featuredArticle, ...otherArticles] = await fetchArticleSummaries();
+const breadcrumbs = breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Insights', path: INSIGHTS_PATH }], Astro.site);
+---
+
+<SubPage title={title} description={description} jsonLd={[breadcrumbs]}>
+	<section slot="hero" class="hero insight-hero">
+		<div class="wrap">
+			<div class="eyebrow light">INSIGHTS</div>
+			<h1>Insights from the <em>OBII team.</em></h1>
+			<p class="lede">{description}</p>
+		</div>
+	</section>
+	<main>
+		<section class="section">
+			<div class="wrap">
+				{
+					featuredArticle ? (
+						<div class="insight-grid">
+							<InsightCard article={featuredArticle} featured />
+							{otherArticles.map((article) => <InsightCard article={article} />)}
+						</div>
+					) : (
+						<p class="insight-empty">New articles are on the way. Please check back soon.</p>
+					)
+				}
+			</div>
+		</section>
+		<section class="section small">
+			<div class="wrap">
+				<div class="cta-panel">
+					<div>
+						<h2>Research what the experts said. Keep your own judgement.</h2>
+						<p>7 days free. No credit card required. Your choice to subscribe.</p>
+					</div>
+					<a class="btn" href={appRegisterUrl} data-cta-purpose="start_trial" data-cta-placement="insights_closing">
+						Try OBII free for 7 days →
+					</a>
+				</div>
+			</div>
+		</section>
+	</main>
+</SubPage>
