@@ -14,6 +14,22 @@ export interface FaqEntry {
 	answer: string;
 }
 
+/** An image shown when a page is shared. `url` must be absolute. */
+export interface SocialImage {
+	url: string;
+	alt: string;
+	width?: number;
+	height?: number;
+}
+
+export interface ArticleDetails {
+	headline: string;
+	description: string;
+	path: string;
+	datePublished: string;
+	imageUrl?: string;
+}
+
 export interface Breadcrumb {
 	name: string;
 	path: string;
@@ -68,5 +84,23 @@ export function faqSchema(entries: readonly FaqEntry[]): JsonLd {
 			name: entry.question,
 			acceptedAnswer: { '@type': 'Answer', text: entry.answer },
 		})),
+	};
+}
+
+export function articleSchema(article: ArticleDetails, base: string | URL = SITE_URL): JsonLd {
+	const url = absoluteUrl(article.path, base);
+	const organization = { '@id': absoluteUrl('/#organization', base) };
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'Article',
+		headline: article.headline,
+		description: article.description,
+		datePublished: article.datePublished,
+		inLanguage: 'en-AU',
+		url,
+		mainEntityOfPage: url,
+		...(article.imageUrl ? { image: article.imageUrl } : {}),
+		author: organization,
+		publisher: organization,
 	};
 }

@@ -1,0 +1,137 @@
+---
+import SubPage from '../../layouts/SubPage.astro';
+import InsightCard from '../../components/InsightCard.astro';
+import { appRegisterUrl } from '../../lib/app';
+import {
+	INSIGHTS_PATH,
+	articlePath,
+	fetchArticle,
+	fetchArticleSummaries,
+	formatEditionDate,
+	type Article,
+	type ArticleSummary,
+} from '../../lib/insights/feed';
+import { renderDoc } from '../../lib/insights/renderDoc';
+import { SITE_NAME, articleSchema, breadcrumbSchema } from '../../lib/seo';
+import '../../styles/insights.css';
+
+interface Props {
+	article: Article;
+	moreArticles: readonly ArticleSummary[];
+}
+
+export async function getStaticPaths() {
+	// Declared here because this function runs on its own, before the rest of the page's script.
+	const MAX_MORE_ARTICLES = 3;
+	const summaries = await fetchArticleSummaries();
+	const articles = await Promise.all(summaries.map((summary) => fetchArticle(summary.slug)));
+	return articles.map((article) => ({
+		params: { slug: article.slug },
+		props: {
+			article,
+			moreArticles: summaries.filter((summary) => summary.slug !== article.slug).slice(0, MAX_MORE_ARTICLES),
+		},
+	}));
+}
+
+const { article, moreArticles } = Astro.props;
+
+const path = articlePath(article.slug);
+const title = article.metaTitle.includes(SITE_NAME) ? article.metaTitle : `${article.metaTitle} | ${SITE_NAME}`;
+const bodyHtml = renderDoc(article.doc);
+const jsonLd = [
+	breadcrumbSchema(
+		[
+			{ name: 'Home', path: '/' },
+			{ name: 'Insights', path: INSIGHTS_PATH },
+			{ name: article.title, path },
+		],
+		Astro.site,
+	),
+	articleSchema(
+		{
+			headline: article.title,
+			description: article.metaDescription,
+			path,
+			datePublished: article.publishedAt || article.editionDate,
+			imageUrl: article.hero?.url,
+		},
+		Astro.site,
+	),
+];
+---
+
+<SubPage
+	title={title}
+	description={article.metaDescription}
+	jsonLd={jsonLd}
+	ogType="article"
+	ogImage={article.hero ?? undefined}
+	socialTitle={article.socialTitle}
+	socialDescription={article.socialDescription}
+>
+	<section slot="hero" class:list={['hero', 'article-hero', { 'no-image': !article.hero }]}>
+		<div class="wrap">
+			<a class="article-back" href={INSIGHTS_PATH}>← All insights</a>
+			<div class="eyebrow light">{article.region || 'Insights'}</div>
+			<h1>{article.title}</h1>
+			{article.excerpt && <p class="lede">{article.excerpt}</p>}
+			<div class="article-meta">
+				<time datetime={article.editionDate}>{formatEditionDate(article.editionDate)}</time>
+			</div>
+		</div>
+	</section>
+	<main class="article-main">
+		<article class="wrap">
+			{
+				article.hero && (
+					<figure class="article-figure">
+						<img
+							src={article.hero.url}
+							alt={article.hero.alt}
+							width={article.hero.width}
+							height={article.hero.height}
+							decoding="async"
+						/>
+					</figure>
+				)
+			}
+			<div class="prose" set:html={bodyHtml} />
+			{
+				article.tags.length > 0 && (
+					<div class="article-tags">
+						{article.tags.map((tag) => <span class="pill">{tag}</span>)}
+					</div>
+				)
+			}
+		</article>
+	</main>
+	{
+		moreArticles.length > 0 && (
+			<section class="section alt">
+				<div class="wrap">
+					<div class="section-head">
+						<div class="eyebrow">MORE INSIGHTS</div>
+						<h2>Keep reading.</h2>
+					</div>
+					<div class="insight-grid">
+						{moreArticles.map((summary) => <InsightCard article={summary} />)}
+					</div>
+				</div>
+			</section>
+		)
+	}
+	<section class="section small">
+		<div class="wrap">
+			<div class="cta-panel">
+				<div>
+					<h2>Research what the experts said. Keep your own judgement.</h2>
+					<p>7 days free. No credit card required. Your choice to subscribe.</p>
+				</div>
+				<a class="btn" href={appRegisterUrl} data-cta-purpose="start_trial" data-cta-placement="insight_article_closing">
+					Try OBII free for 7 days →
+				</a>
+			</div>
+		</div>
+	</section>
+</SubPage>

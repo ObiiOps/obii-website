@@ -1,0 +1,37 @@
+---
+import { articlePath, formatEditionDate, type ArticleSummary } from '../lib/insights/feed';
+
+interface Props {
+	article: ArticleSummary;
+	/** Shows the article as the large card at the top of the list. */
+	featured?: boolean;
+}
+
+const MAX_CARD_TAGS = 3;
+
+const { article, featured = false } = Astro.props;
+const tags = article.tags.slice(0, MAX_CARD_TAGS);
+---
+
+<article class:list={['insight-card', { featured }]}>
+	<div class="insight-thumb">
+		{
+			article.hero && (
+				<img
+					src={article.hero.url}
+					alt={article.hero.alt}
+					width={article.hero.width}
+					height={article.hero.height}
+					loading={featured ? 'eager' : 'lazy'}
+					decoding="async"
+				/>
+			)
+		}
+	</div>
+	<div class="insight-body">
+		<time class="insight-meta" datetime={article.editionDate}>{formatEditionDate(article.editionDate)}</time>
+		<h2><a href={articlePath(article.slug)}>{article.title}</a></h2>
+		{article.excerpt && <p>{article.excerpt}</p>}
+		{tags.length > 0 && <div class="insight-tags">{tags.map((tag) => <span class="pill">{tag}</span>)}</div>}
+	</div>
+</article>
