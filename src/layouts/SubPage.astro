@@ -4,7 +4,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Motion from '../components/Motion.astro';
 import { NAV_LINKS, normalisePath } from '../lib/nav';
-import { breadcrumbSchema, type JsonLd } from '../lib/seo';
+import { breadcrumbSchema, type JsonLd, type SocialImage } from '../lib/seo';
 import '../styles/site.css';
 
 interface Props {
@@ -14,9 +14,14 @@ interface Props {
 	jsonLd?: readonly JsonLd[];
 	/** Keeps a page out of search results. */
 	noindex?: boolean;
+	/** Sharing details for pages that have their own, such as articles. */
+	ogImage?: SocialImage;
+	ogType?: 'website' | 'article';
+	socialTitle?: string;
+	socialDescription?: string;
 }
 
-const { title, description, jsonLd = [], noindex = false } = Astro.props;
+const { title, description, jsonLd = [], noindex = false, ogImage, ogType, socialTitle, socialDescription } = Astro.props;
 
 const currentPath = normalisePath(Astro.url.pathname);
 const currentLink = NAV_LINKS.find((link) => normalisePath(link.href) === currentPath);
@@ -25,7 +30,16 @@ const breadcrumbs = currentLink
 	: [];
 ---
 
-<Layout title={title} description={description} noindex={noindex} jsonLd={[...breadcrumbs, ...jsonLd]}>
+<Layout
+	title={title}
+	description={description}
+	noindex={noindex}
+	jsonLd={[...breadcrumbs, ...jsonLd]}
+	ogImage={ogImage}
+	ogType={ogType}
+	socialTitle={socialTitle}
+	socialDescription={socialDescription}
+>
 	<div class="topzone">
 		<SiteHeader />
 		<slot name="hero" />

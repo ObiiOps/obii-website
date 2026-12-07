@@ -8,6 +8,7 @@ export const NAV_LINKS: readonly NavLink[] = [
 	{ label: 'Experts', href: '/experts/' },
 	{ label: 'Companies', href: '/companies/' },
 	{ label: 'Pricing', href: '/pricing/' },
+	{ label: 'Insights', href: '/insights/' },
 	{ label: 'FAQs', href: '/faqs/' },
 ];
 
