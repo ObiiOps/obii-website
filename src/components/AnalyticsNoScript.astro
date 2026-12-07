@@ -1,0 +1,17 @@
+---
+import { GTM_CONTAINER_ID } from '../lib/analytics';
+
+const frameUrl = `https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(GTM_CONTAINER_ID)}`;
+---
+
+{
+	GTM_CONTAINER_ID && (
+		<Fragment>
+			<!-- Google Tag Manager (noscript) -->
+			<noscript>
+				<iframe src={frameUrl} height="0" width="0" style="display:none;visibility:hidden" />
+			</noscript>
+			<!-- End Google Tag Manager (noscript) -->
+		</Fragment>
+	)
+}
