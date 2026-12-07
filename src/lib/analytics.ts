@@ -20,5 +20,8 @@ export const META_PIXEL_IDS: readonly string[] = [OBII_META_PIXEL_ID, AUSBIZ_MET
  */
 export const GSC_VERIFICATION_CODE = '';
 
-/** Tracking only runs on these hostnames, so previews and local builds are not counted. */
+/**
+ * The Meta pixels only run on these hostnames, so previews and local builds are not counted.
+ * Google Tag Manager loads everywhere; filter by hostname inside the container if needed.
+ */
 export const TRACKED_HOSTNAMES: readonly string[] = ['obii.ai', 'www.obii.ai'];
