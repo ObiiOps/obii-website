@@ -1,0 +1,50 @@
+/* Kochie interviews page: hero portrait, episode cards and the inline video player. */
+.kochie-portrait{background:#25235e;border:1px solid #6d67b8;border-radius:15px;overflow:hidden}
+.kochie-portrait img{display:block;width:100%;height:400px;object-fit:cover;object-position:center top}
+.kochie-portrait figcaption{background:#221d56;padding:13px 16px;color:#fff;font-size:14px}
+.kochie-portrait figcaption span{display:block;font-size:11px;color:#c7c5e7;margin-top:2px}
+.kochie-portrait{margin:0}
+
+.ep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.ep-card{background:#fff;border:1px solid #dfe4f6;border-radius:18px;overflow:hidden;box-shadow:0 8px 29px rgba(32,39,110,.05);scroll-margin-top:24px}
+.ep-card.featured{grid-column:1/-1;display:grid;grid-template-columns:1.35fr 1fr;align-items:center}
+.ep-body{padding:18px 20px 21px}
+.ep-body small{display:block;font-weight:800;font-size:12px;color:#6256e7;margin-bottom:7px}
+.ep-body h3{font-size:19px;line-height:1.25;letter-spacing:-.4px}
+.ep-card.featured .ep-body{padding:28px 32px}
+.ep-card.featured .ep-body h3{font-size:30px;letter-spacing:-1px;line-height:1.15}
+
+.ep-player{position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(135deg,#151d47,#3a2f9b)}
+.ep-player:before{content:"";position:absolute;width:120%;height:85%;transform:rotate(19deg);background:linear-gradient(90deg,transparent,rgba(157,144,255,.3));border-radius:50%;pointer-events:none}
+.ep-poster{position:absolute;left:20px;top:17px;right:20px;color:#fff}
+.ep-poster span{display:block;font-size:10px;font-weight:800;letter-spacing:1.4px;color:#c9c3ff}
+.ep-poster strong{display:block;font-size:19px;line-height:1.2;margin-top:3px}
+.ep-card.featured .ep-poster{left:28px;top:24px}
+.ep-card.featured .ep-poster strong{font-size:26px}
+.ep-play{position:relative;z-index:2;width:66px;height:66px;display:flex;align-items:center;justify-content:center;padding:0;border:2px solid #fff;border-radius:50%;background:rgba(255,255,255,.13);color:#fff;font-size:32px;cursor:pointer;transition:background .2s ease,transform .2s ease}
+.ep-play:hover{background:rgba(255,255,255,.26);transform:scale(1.05)}
+.ep-play:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.ep-card.featured .ep-play{width:84px;height:84px;font-size:40px}
+.ep-soon{position:relative;z-index:2;padding:8px 14px;border:1px solid rgba(255,255,255,.55);border-radius:60px;color:#fff;font-size:12px;font-weight:750}
+.ep-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ep-player.has-poster:before{inset:0;width:auto;height:auto;transform:none;border-radius:0;background:linear-gradient(180deg,rgba(10,16,48,.72) 0,rgba(10,16,48,.12) 42%,rgba(10,16,48,.5) 100%);z-index:1}
+.ep-player.has-poster .ep-poster{z-index:2}
+.ep-duration{position:absolute;right:12px;bottom:12px;z-index:2;padding:3px 8px;border-radius:6px;background:rgba(8,12,36,.78);color:#fff;font-size:11px;font-weight:750}
+.ep-player.is-playing .ep-thumb,.ep-player.is-playing .ep-duration{display:none}
+.ep-player.is-playing{background:#000}
+.ep-player.is-playing:before,.ep-player.is-playing .ep-poster,.ep-player.is-playing .ep-play{display:none}
+.ep-player video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.ep-player .episode-error{position:absolute;left:20px;right:20px;bottom:14px;z-index:2;color:#fff;font-size:12px;text-align:center}
+
+@media(max-width:1050px){.ep-grid{grid-template-columns:repeat(2,1fr)}.ep-card.featured .ep-body h3{font-size:25px}}
+@media(max-width:760px){
+	.kochie-portrait img{height:300px}
+	.ep-grid{grid-template-columns:1fr;gap:16px}
+	.ep-card.featured{display:block}
+	.ep-card.featured .ep-body{padding:18px 20px 21px}
+	.ep-card.featured .ep-body h3{font-size:21px;letter-spacing:-.5px}
+	.ep-card.featured .ep-poster{left:20px;top:17px}
+	.ep-card.featured .ep-poster strong{font-size:19px}
+	.ep-card.featured .ep-play{width:66px;height:66px;font-size:32px}
+}
+@media(prefers-reduced-motion:reduce){.ep-play{transition:none}.ep-play:hover{transform:none}}

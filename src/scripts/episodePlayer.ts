@@ -3,6 +3,30 @@ const PLAY_BUTTON_SELECTOR = '[data-episode-play]';
 const ERROR_SELECTOR = '[data-episode-error]';
 const PLAYING_CLASS = 'is-playing';
 
+/** The tracking tools that may be on the page. Each one is absent on previews and local builds. */
+interface TrackedWindow extends Window {
+	dataLayer?: unknown[];
+	posthog?: { capture: (eventName: string, properties?: Record<string, unknown>) => void };
+	fbq?: (command: string, eventName: string, properties?: Record<string, unknown>) => void;
+}
+
+/** Tells each tracking tool that a visitor started an episode. */
+function reportPlay(title: string): void {
+	const tracked = window as TrackedWindow;
+	const pagePath = window.location.pathname;
+
+	tracked.dataLayer?.push({ event: 'episode_play', episode_title: title, page_path: pagePath });
+	tracked.posthog?.capture('episode_played', { episode_title: title, page_path: pagePath });
+	tracked.fbq?.('trackCustom', 'EpisodePlay', { title });
+}
+
+/** Keeps one episode playing at a time on pages with several players. */
+function pauseOtherVideos(current: HTMLVideoElement): void {
+	document.querySelectorAll<HTMLVideoElement>(`${PLAYER_SELECTOR} video`).forEach((video) => {
+		if (video !== current && !video.paused) video.pause();
+	});
+}
+
 function createVideo(src: string, startSeconds: number, title: string): HTMLVideoElement {
 	const video = document.createElement('video');
 	video.controls = true;
@@ -43,6 +67,9 @@ function setUpPlayer(player: HTMLElement): void {
 			},
 			{ once: true },
 		);
+
+		video.addEventListener('play', () => pauseOtherVideos(video));
+		video.addEventListener('playing', () => reportPlay(player.dataset.title ?? ''), { once: true });
 
 		if (errorMessage) errorMessage.hidden = true;
 		player.classList.add(PLAYING_CLASS);
