@@ -1,5 +1,6 @@
 ---
 import Analytics from '../components/Analytics.astro';
+import AnalyticsNoScript from '../components/AnalyticsNoScript.astro';
 import MetaPixel from '../components/MetaPixel.astro';
 import PostHog from '../components/PostHog.astro';
 import { GSC_VERIFICATION_CODE } from '../lib/analytics';
@@ -64,6 +65,7 @@ const structuredData = [organizationSchema(site), websiteSchema(site), ...jsonLd
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<Analytics />
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		<meta name="robots" content={robots} />
@@ -96,11 +98,11 @@ const structuredData = [organizationSchema(site), websiteSchema(site), ...jsonLd
 		<link href={fontsUrl} rel="stylesheet" />
 		{!noindex && <link rel="sitemap" href="/sitemap-index.xml" />}
 		{structuredData.map((entry) => <script is:inline type="application/ld+json" set:html={JSON.stringify(entry)} />)}
-		<Analytics />
 		<MetaPixel />
 		<PostHog />
 	</head>
 	<body>
+		<AnalyticsNoScript />
 		<slot />
 	</body>
 </html>

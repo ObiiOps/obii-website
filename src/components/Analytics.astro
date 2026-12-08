@@ -1,22 +1,14 @@
 ---
-import { GTM_CONTAINER_ID, TRACKED_HOSTNAMES } from '../lib/analytics';
+import { GTM_CONTAINER_ID } from '../lib/analytics';
+
+// Google's standard container snippet, kept exactly as Google publishes it so Tag Manager recognises the install.
+const containerSnippet = `<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer',${JSON.stringify(GTM_CONTAINER_ID)});</script>
+<!-- End Google Tag Manager -->`;
 ---
 
-{
-	GTM_CONTAINER_ID && (
-		<script is:inline define:vars={{ containerId: GTM_CONTAINER_ID, trackedHostnames: TRACKED_HOSTNAMES }}>
-			if (trackedHostnames.includes(window.location.hostname)) {
-				window.dataLayer = window.dataLayer || [];
-				window.gtag = function gtag() {
-					window.dataLayer.push(arguments);
-				};
-				window.gtag('js', new Date());
-
-				const loader = document.createElement('script');
-				loader.async = true;
-				loader.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(containerId);
-				document.head.append(loader);
-			}
-		</script>
-	)
-}
+{GTM_CONTAINER_ID && <Fragment set:html={containerSnippet} />}
