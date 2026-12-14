@@ -88,7 +88,7 @@ const jsonLd = [
 					<figure class="article-figure">
 						<img
 							src={article.hero.url}
-							alt={article.hero.alt}
+							alt={article.hero.alt || article.title}
 							width={article.hero.width}
 							height={article.hero.height}
 							decoding="async"

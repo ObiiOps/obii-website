@@ -1,4 +1,10 @@
+import { CONTACT_PATH, SUPPORT_EMAIL } from './contact.ts';
+
 export const SITE_NAME = 'OBII';
+/** One plain sentence on what OBII is, for search engines and AI assistants. Taken from the first FAQ answer. */
+export const SITE_SUMMARY =
+	'OBII is a paid investment research membership built around real named expert commentary. It helps self-directed investors find views on the shares they follow, explore the available reasoning and check the original dated sources.';
+const PRICING_PATH = '/pricing/';
 export const SITE_URL = 'https://obii.ai';
 export const SITE_LOCALE = 'en_AU';
 export const THEME_COLOR = '#0a132a';
@@ -30,6 +36,13 @@ export interface ArticleDetails {
 	imageUrl?: string;
 }
 
+export interface MembershipPlan {
+	name: string;
+	/** Monthly price in Australian dollars. */
+	priceAud: number;
+	summary: string;
+}
+
 export interface Breadcrumb {
 	name: string;
 	path: string;
@@ -47,6 +60,38 @@ export function organizationSchema(base: string | URL = SITE_URL): JsonLd {
 		name: SITE_NAME,
 		url: absoluteUrl('/', base),
 		logo: absoluteUrl('/icon-512.png', base),
+		description: SITE_SUMMARY,
+		contactPoint: {
+			'@type': 'ContactPoint',
+			contactType: 'customer support',
+			email: SUPPORT_EMAIL,
+			url: absoluteUrl(CONTACT_PATH, base),
+			areaServed: 'AU',
+			availableLanguage: 'en',
+		},
+	};
+}
+
+/** The paid membership and its monthly plans, for the pricing page. */
+export function membershipSchema(plans: readonly MembershipPlan[], base: string | URL = SITE_URL): JsonLd {
+	const pricingUrl = absoluteUrl(PRICING_PATH, base);
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'Product',
+		name: `${SITE_NAME} membership`,
+		description: SITE_SUMMARY,
+		url: pricingUrl,
+		image: absoluteUrl(DEFAULT_OG_IMAGE.path, base),
+		brand: { '@id': absoluteUrl('/#organization', base) },
+		offers: plans.map((plan) => ({
+			'@type': 'Offer',
+			name: plan.name,
+			description: plan.summary,
+			price: plan.priceAud.toFixed(2),
+			priceCurrency: 'AUD',
+			url: pricingUrl,
+			availability: 'https://schema.org/InStock',
+		})),
 	};
 }
 
