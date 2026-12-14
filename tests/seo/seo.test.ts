@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { buildLlmsTxt } from '../../src/lib/llms.ts';
-import { membershipSchema, organizationSchema } from '../../src/lib/seo.ts';
+import { isoDuration, membershipSchema, organizationSchema, videoSchema } from '../../src/lib/seo.ts';
 
 const BASE = 'https://obii.ai';
 
@@ -45,6 +45,47 @@ describe('membershipSchema', () => {
 		const schema = membershipSchema(plans, BASE);
 
 		assert.deepEqual(schema.brand, { '@id': 'https://obii.ai/#organization' });
+	});
+});
+
+describe('isoDuration', () => {
+	it('writes a running time in the form search engines read', () => {
+		assert.equal(isoDuration('34:29'), 'PT34M29S');
+		assert.equal(isoDuration('0:45'), 'PT0M45S');
+	});
+
+	it('refuses a value that is not minutes and seconds', () => {
+		assert.throws(() => isoDuration('about half an hour'));
+		assert.throws(() => isoDuration('12:75'));
+	});
+});
+
+describe('videoSchema', () => {
+	const video = {
+		name: 'Kochie with Geoff Wilson: Time in the market',
+		description: 'Kochie talks with Geoff Wilson.',
+		thumbnailPath: '/images/kochie/geoff-wilson.jpg',
+		uploadDate: '2026-12-08',
+		duration: '34:29',
+		embedUrl: 'https://www.youtube-nocookie.com/embed/AOfnni7Wsi0',
+	};
+
+	it('describes one video with the details search engines require', () => {
+		const schema = videoSchema(video, BASE);
+
+		assert.equal(schema['@type'], 'VideoObject');
+		assert.equal(schema.name, video.name);
+		assert.equal(schema.description, video.description);
+		assert.equal(schema.thumbnailUrl, 'https://obii.ai/images/kochie/geoff-wilson.jpg');
+		assert.equal(schema.uploadDate, '2026-12-08');
+		assert.equal(schema.duration, 'PT34M29S');
+		assert.equal(schema.embedUrl, video.embedUrl);
+	});
+
+	it('names OBII as the publisher', () => {
+		const schema = videoSchema(video, BASE);
+
+		assert.deepEqual(schema.publisher, { '@id': 'https://obii.ai/#organization' });
 	});
 });
 

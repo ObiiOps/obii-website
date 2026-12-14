@@ -4,8 +4,10 @@ import EpisodeCard from '../components/EpisodeCard.astro';
 import EpisodeTheatre from '../components/EpisodeTheatre.astro';
 import HeadphonesIcon from '../components/HeadphonesIcon.astro';
 import ListenLinks from '../components/ListenLinks.astro';
-import { KOCHIE_EPISODES, KOCHIE_PODCAST } from '../data/kochieEpisodes';
+import { KOCHIE_EPISODES, KOCHIE_PODCAST, KOCHIE_PUBLISHED_ON } from '../data/kochieEpisodes';
 import { appRegisterUrl } from '../lib/app';
+import { videoSchema } from '../lib/seo';
+import { YOUTUBE_EMBED_ORIGIN } from '../lib/youtube';
 import '../styles/episodes.css';
 
 const title = "Kochie's exclusive interviews | OBII";
@@ -13,9 +15,23 @@ const description =
 	"Watch David Koch's exclusive interviews with Australian market experts in full, then research what experts have said about the shares you follow with a 7-day free trial of OBII.";
 
 const [featuredEpisode, ...otherEpisodes] = KOCHIE_EPISODES;
+
+const videoData = KOCHIE_EPISODES.filter((episode) => episode.youtubeId !== '').map((episode) =>
+	videoSchema(
+		{
+			name: `Kochie with ${episode.guest}: ${episode.title}`,
+			description: `David “Kochie” Koch interviews ${episode.guest} for ${KOCHIE_PODCAST.name}. Full interview, free to watch on OBII.`,
+			thumbnailPath: episode.posterUrl,
+			uploadDate: KOCHIE_PUBLISHED_ON,
+			duration: episode.duration,
+			embedUrl: `${YOUTUBE_EMBED_ORIGIN}/embed/${episode.youtubeId}`,
+		},
+		Astro.site,
+	),
+);
 ---
 
-<SubPage title={title} description={description}>
+<SubPage title={title} description={description} jsonLd={videoData}>
 	<section slot="hero" class="hero">
 		<div class="wrap hero-grid">
 			<div>

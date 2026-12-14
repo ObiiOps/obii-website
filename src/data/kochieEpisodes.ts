@@ -21,6 +21,9 @@ export const KOCHIE_PODCAST = {
 	spotifyUrl: '',
 } as const;
 
+/** The day ausbiz published these interviews, as YYYY-MM-DD. Search engines show it beside each video. */
+export const KOCHIE_PUBLISHED_ON = '2026-12-08';
+
 const POSTER_DIR = '/images/kochie';
 
 function episode(slug: string, guest: string, title: string, youtubeId: string, duration: string): KochieEpisode {
