@@ -1,12 +1,14 @@
 ---
 import SubPage from '../layouts/SubPage.astro';
 import { appRegisterUrl } from '../lib/app';
+import { MEMBERSHIP_PLANS } from '../data/plans';
+import { membershipSchema } from '../lib/seo';
 
 const title = "OBII pricing | Standard and Pro plans, 7-day free trial";
 const description = "Try OBII free for seven days with no credit card. Then choose Standard (A$49/month) or Pro (A$149/month) if the research earns a place in your routine.";
 ---
 
-<SubPage title={title} description={description}>
+<SubPage title={title} description={description} jsonLd={[membershipSchema(MEMBERSHIP_PLANS, Astro.site)]}>
 	<section slot="hero" class="hero"><div class="wrap hero-grid"><div><div class="eyebrow light">PRICING & MEMBERSHIP</div>
 	<h1>Research first. <em>Decide what’s worth paying for.</em></h1><p class="lede">Explore OBII free for seven days with no credit card required. Then choose Standard or Pro only if the tools and expert research earn a place in your routine.</p><div class="hero-actions"><a class="btn" href={appRegisterUrl} data-cta-purpose="start_trial" data-cta-placement="feature_hero">Try OBII free for 7 days <span>→</span></a><a class="btn ghost" href="/">Explore OBII</a></div>
 	<p class="promise">7 days free · No credit card required · Your choice to subscribe</p><div class="mini-proof"><span>Real expert perspectives</span><span>Original sources</span><span>Your decision</span></div>

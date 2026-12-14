@@ -2,23 +2,23 @@
 import SubPage from '../../layouts/SubPage.astro';
 import InsightCard from '../../components/InsightCard.astro';
 import { appRegisterUrl } from '../../lib/app';
-import { INSIGHTS_PATH, fetchArticleSummaries } from '../../lib/insights/feed';
-import { breadcrumbSchema } from '../../lib/seo';
+import { fetchArticleSummaries } from '../../lib/insights/feed';
 import '../../styles/insights.css';
 
-const title = 'Insights | OBII';
-const description = 'Articles and analysis from the OBII team on markets, technology and regulation.';
+const title = 'OBII Insights | Markets, technology and regulation';
+const description =
+	'Articles and analysis from the OBII team on markets, technology and regulation, written for self-directed Australian investors.';
+const lede = 'Articles and analysis from the OBII team on markets, technology and regulation.';
 
 const [featuredArticle, ...otherArticles] = await fetchArticleSummaries();
-const breadcrumbs = breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Insights', path: INSIGHTS_PATH }], Astro.site);
 ---
 
-<SubPage title={title} description={description} jsonLd={[breadcrumbs]}>
+<SubPage title={title} description={description}>
 	<section slot="hero" class="hero insight-hero">
 		<div class="wrap">
 			<div class="eyebrow light">INSIGHTS</div>
 			<h1>Insights from the <em>OBII team.</em></h1>
-			<p class="lede">{description}</p>
+			<p class="lede">{lede}</p>
 		</div>
 	</section>
 	<main>
