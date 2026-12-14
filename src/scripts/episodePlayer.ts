@@ -1,4 +1,7 @@
+import { YOUTUBE_EMBED_ORIGIN, youtubeEmbedUrl } from '../lib/youtube';
+
 const PLAYER_SELECTOR = '[data-episode-player]';
+const YOUTUBE_PAUSE_COMMAND = JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] });
 const PLAY_BUTTON_SELECTOR = '[data-episode-play]';
 const ERROR_SELECTOR = '[data-episode-error]';
 const PLAYING_CLASS = 'is-playing';
@@ -20,10 +23,53 @@ function reportPlay(title: string): void {
 	tracked.fbq?.('trackCustom', 'EpisodePlay', { title });
 }
 
+/** Asks an embedded YouTube player to pause. It is ignored if the player has not finished loading. */
+function pauseYoutubeFrame(frame: HTMLIFrameElement): void {
+	frame.contentWindow?.postMessage(YOUTUBE_PAUSE_COMMAND, YOUTUBE_EMBED_ORIGIN);
+}
+
 /** Keeps one episode playing at a time on pages with several players. */
-function pauseOtherVideos(current: HTMLVideoElement): void {
+function pauseOtherPlayers(current: HTMLElement): void {
 	document.querySelectorAll<HTMLVideoElement>(`${PLAYER_SELECTOR} video`).forEach((video) => {
 		if (video !== current && !video.paused) video.pause();
+	});
+	document.querySelectorAll<HTMLIFrameElement>(`${PLAYER_SELECTOR} iframe`).forEach((frame) => {
+		if (frame !== current) pauseYoutubeFrame(frame);
+	});
+}
+
+function createYoutubeFrame(videoId: string, title: string): HTMLIFrameElement {
+	const frame = document.createElement('iframe');
+	frame.src = youtubeEmbedUrl(videoId);
+	frame.title = title;
+	frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+	frame.allowFullscreen = true;
+	// YouTube refuses to play when the page hides where the visitor came from.
+	frame.referrerPolicy = 'strict-origin-when-cross-origin';
+	return frame;
+}
+
+/** Swaps the poster for the full interview on YouTube once the visitor presses play. */
+function setUpYoutubePlayer(player: HTMLElement, button: HTMLButtonElement, videoId: string): void {
+	const errorMessage = player.querySelector<HTMLElement>(ERROR_SELECTOR);
+
+	button.addEventListener('click', () => {
+		const title = player.dataset.title ?? '';
+		let frame: HTMLIFrameElement;
+		try {
+			frame = createYoutubeFrame(videoId, title);
+		} catch {
+			if (errorMessage) errorMessage.hidden = false;
+			return;
+		}
+
+		if (errorMessage) errorMessage.hidden = true;
+		pauseOtherPlayers(frame);
+		player.classList.add(PLAYING_CLASS);
+		player.append(frame);
+		frame.focus();
+		reportPlay(title);
+		pauseWhenOutOfView(player, () => pauseYoutubeFrame(frame));
 	});
 }
 
@@ -51,9 +97,17 @@ function createVideo(src: string, startSeconds: number, title: string): HTMLVide
 function setUpPlayer(player: HTMLElement): void {
 	const button = player.querySelector<HTMLButtonElement>(PLAY_BUTTON_SELECTOR);
 	const errorMessage = player.querySelector<HTMLElement>(ERROR_SELECTOR);
+	if (!button) return;
+
+	const youtubeId = player.dataset.youtubeId;
+	if (youtubeId) {
+		setUpYoutubePlayer(player, button, youtubeId);
+		return;
+	}
+
 	const src = player.dataset.src;
 	const startSeconds = Number(player.dataset.start ?? 0);
-	if (!button || !src || !Number.isFinite(startSeconds)) return;
+	if (!src || !Number.isFinite(startSeconds)) return;
 
 	button.addEventListener('click', () => {
 		const video = createVideo(src, startSeconds, player.dataset.title ?? '');
@@ -68,7 +122,7 @@ function setUpPlayer(player: HTMLElement): void {
 			{ once: true },
 		);
 
-		video.addEventListener('play', () => pauseOtherVideos(video));
+		video.addEventListener('play', () => pauseOtherPlayers(video));
 		video.addEventListener('playing', () => reportPlay(player.dataset.title ?? ''), { once: true });
 
 		if (errorMessage) errorMessage.hidden = true;
@@ -78,17 +132,19 @@ function setUpPlayer(player: HTMLElement): void {
 
 		// The click allows playback with sound. If the browser still refuses, the controls stay available.
 		video.play().catch(() => undefined);
-		pauseWhenOutOfView(player, video);
+		pauseWhenOutOfView(player, () => {
+			if (!video.paused) video.pause();
+		});
 	});
 }
 
 /** Stops playback once the visitor scrolls the player off screen. They press play to resume. */
-function pauseWhenOutOfView(player: HTMLElement, video: HTMLVideoElement): void {
+function pauseWhenOutOfView(player: HTMLElement, pause: () => void): void {
 	if (!('IntersectionObserver' in window)) return;
 
 	const observer = new IntersectionObserver((entries) => {
 		const isOutOfView = entries.some((entry) => !entry.isIntersecting);
-		if (isOutOfView && !video.paused) video.pause();
+		if (isOutOfView) pause();
 	});
 	observer.observe(player);
 }

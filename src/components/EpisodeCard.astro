@@ -11,13 +11,13 @@ interface Props {
 const { episode, featured = false } = Astro.props;
 
 const playerTitle = `Kochie with ${episode.guest}: ${episode.title}`;
-const isAvailable = episode.videoUrl !== '';
+const isAvailable = episode.youtubeId !== '';
 ---
 
 <article class:list={['ep-card', { featured }]} id={episode.slug}>
 	{
 		isAvailable ? (
-			<div class="ep-player has-poster" data-episode-player data-src={episode.videoUrl} data-start="0" data-title={playerTitle}>
+			<div class="ep-player has-poster" data-episode-player data-youtube-id={episode.youtubeId} data-title={playerTitle}>
 				<img class="ep-thumb" src={episode.posterUrl} alt="" width="1280" height="720" loading="lazy" decoding="async" />
 				<div class="ep-poster">
 					<span>KOCHIE WITH</span>

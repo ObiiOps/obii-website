@@ -33,7 +33,7 @@
 .ep-player.is-playing .ep-thumb,.ep-player.is-playing .ep-duration{display:none}
 .ep-player.is-playing{background:#000}
 .ep-player.is-playing:before,.ep-player.is-playing .ep-poster,.ep-player.is-playing .ep-play{display:none}
-.ep-player video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.ep-player video,.ep-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .ep-player .episode-error{position:absolute;left:20px;right:20px;bottom:14px;z-index:2;color:#fff;font-size:12px;text-align:center}
 
 @media(max-width:1050px){.ep-grid{grid-template-columns:repeat(2,1fr)}.ep-card.featured .ep-body h3{font-size:25px}}

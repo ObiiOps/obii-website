@@ -5,9 +5,9 @@ import { KOCHIE_EPISODES } from '../data/kochieEpisodes';
 import { appRegisterUrl } from '../lib/app';
 import '../styles/episodes.css';
 
-const title = "Highlights from Kochie's exclusive interviews | OBII";
+const title = "Kochie's exclusive interviews | OBII";
 const description =
-	"Watch highlights from David Koch's exclusive interviews with seven Australian market experts, then research what experts have said about the shares you follow with a 7-day free trial of OBII.";
+	"Watch David Koch's exclusive interviews with seven Australian market experts in full, then research what experts have said about the shares you follow with a 7-day free trial of OBII.";
 
 const [featuredEpisode, ...otherEpisodes] = KOCHIE_EPISODES;
 ---
@@ -16,11 +16,11 @@ const [featuredEpisode, ...otherEpisodes] = KOCHIE_EPISODES;
 	<section slot="hero" class="hero">
 		<div class="wrap hero-grid">
 			<div>
-				<div class="eyebrow light">HIGHLIGHTS FROM KOCHIE'S EXCLUSIVE INTERVIEWS</div>
+				<div class="eyebrow light">KOCHIE'S EXCLUSIVE INTERVIEWS</div>
 				<h1>Kochie asks the questions. <em>The experts explain their thinking.</em></h1>
 				<p class="lede">
 					David “Kochie” Koch sits down with seven Australian market experts to talk through how they invest and what
-					they are watching. Watch the highlights here, then use OBII to research what experts have said about the
+					they are watching. Watch the full interviews here, then use OBII to research what experts have said about the
 					shares you follow.
 				</p>
 				<div class="hero-actions">
@@ -28,7 +28,7 @@ const [featuredEpisode, ...otherEpisodes] = KOCHIE_EPISODES;
 						Try OBII free for 7 days <span>→</span>
 					</a>
 					<a class="btn ghost" href="#interviews" data-cta-purpose="watch_interviews" data-cta-placement="kochie_hero">
-						Watch the highlights ↓
+						Watch the interviews ↓
 					</a>
 				</div>
 				<p class="promise">7 days free · No credit card required · Your choice to subscribe</p>
@@ -52,9 +52,9 @@ const [featuredEpisode, ...otherEpisodes] = KOCHIE_EPISODES;
 		<section class="section" id="interviews">
 			<div class="wrap">
 				<div class="section-head">
-					<div class="eyebrow">THE HIGHLIGHTS</div>
+					<div class="eyebrow">THE INTERVIEWS</div>
 					<h2>Seven conversations with Kochie.</h2>
-					<p>Short highlights, free to watch. Press play on any clip to start.</p>
+					<p>Full interviews, free to watch. Press play on any interview to start.</p>
 				</div>
 				<div class="ep-grid">
 					{featuredEpisode && <EpisodeCard episode={featuredEpisode} featured />}
