@@ -1,7 +1,9 @@
 ---
 import SubPage from '../layouts/SubPage.astro';
 import EpisodeCard from '../components/EpisodeCard.astro';
-import { KOCHIE_EPISODES } from '../data/kochieEpisodes';
+import HeadphonesIcon from '../components/HeadphonesIcon.astro';
+import ListenLinks from '../components/ListenLinks.astro';
+import { KOCHIE_EPISODES, KOCHIE_PODCAST } from '../data/kochieEpisodes';
 import { appRegisterUrl } from '../lib/app';
 import '../styles/episodes.css';
 
@@ -16,7 +18,7 @@ const [featuredEpisode, ...otherEpisodes] = KOCHIE_EPISODES;
 	<section slot="hero" class="hero">
 		<div class="wrap hero-grid">
 			<div>
-				<div class="eyebrow light">KOCHIE'S EXCLUSIVE INTERVIEWS</div>
+				<div class="eyebrow light">KOCH &amp; CO · KOCHIE'S EXCLUSIVE INTERVIEWS</div>
 				<h1>Kochie asks the questions. <em>The experts explain their thinking.</em></h1>
 				<p class="lede">
 					David “Kochie” Koch sits down with seven Australian market experts to talk through how they invest and what
@@ -32,7 +34,7 @@ const [featuredEpisode, ...otherEpisodes] = KOCHIE_EPISODES;
 					</a>
 				</div>
 				<p class="promise">7 days free · No credit card required · Your choice to subscribe</p>
-				<div class="mini-proof"><span>Seven experts</span><span>Free to watch</span><span>Your decision</span></div>
+				<div class="mini-proof"><span>Seven experts</span><span>Watch or listen</span><span>Your decision</span></div>
 			</div>
 			<div class="hero-art" style="padding:13px">
 				<figure class="kochie-portrait">
@@ -54,12 +56,30 @@ const [featuredEpisode, ...otherEpisodes] = KOCHIE_EPISODES;
 				<div class="section-head">
 					<div class="eyebrow">THE INTERVIEWS</div>
 					<h2>Seven conversations with Kochie.</h2>
-					<p>Full interviews, free to watch. Press play on any interview to start.</p>
+					<p>Full interviews, free to watch. Press play on any interview, or listen in your podcast app.</p>
 				</div>
 				<div class="ep-grid">
 					{featuredEpisode && <EpisodeCard episode={featuredEpisode} featured />}
 					{otherEpisodes.map((episode) => <EpisodeCard episode={episode} />)}
 				</div>
+				<aside class="podcast-band" aria-labelledby="podcast-band-title">
+					<div class="podcast-band-art" aria-hidden="true"><HeadphonesIcon /></div>
+					<div class="podcast-band-copy">
+						<div class="eyebrow light">ALSO A PODCAST</div>
+						<h3 id="podcast-band-title">Prefer to listen? Take {KOCHIE_PODCAST.name} with you.</h3>
+						<p>
+							{KOCHIE_PODCAST.name} is a podcast too. Listen in your favourite app, then come back to research what you
+							heard.
+						</p>
+					</div>
+					<ListenLinks
+						subject={KOCHIE_PODCAST.name}
+						applePodcastsUrl={KOCHIE_PODCAST.applePodcastsUrl}
+						spotifyUrl={KOCHIE_PODCAST.spotifyUrl}
+						placement="kochie_band"
+						tone="dark"
+					/>
+				</aside>
 			</div>
 		</section>
 		<section class="section alt">

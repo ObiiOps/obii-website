@@ -1,0 +1,54 @@
+---
+import HeadphonesIcon from './HeadphonesIcon.astro';
+import { PODCAST_PLATFORMS, isPodcastLink, type PodcastPlatform } from '../lib/podcast';
+
+interface Props {
+	/** What the listener will hear, for screen readers. For example "Kochie with Geoff Wilson". */
+	subject: string;
+	applePodcastsUrl: string;
+	spotifyUrl: string;
+	/** Where the buttons sit on the page, for tracking. */
+	placement: string;
+	/** Use "dark" on a dark panel. */
+	tone?: 'light' | 'dark';
+}
+
+const { subject, applePodcastsUrl, spotifyUrl, placement, tone = 'light' } = Astro.props;
+
+const urls: Record<PodcastPlatform, string> = { apple: applePodcastsUrl, spotify: spotifyUrl };
+const links = (Object.keys(PODCAST_PLATFORMS) as PodcastPlatform[]).map((platform) => ({
+	platform,
+	label: PODCAST_PLATFORMS[platform].label,
+	url: urls[platform],
+	isReady: isPodcastLink(platform, urls[platform]),
+}));
+---
+
+<div class:list={['listen', tone]}>
+	<span class="listen-label"><HeadphonesIcon /> Listen</span>
+	<ul class="listen-list">
+		{
+			links.map((link) => (
+				<li>
+					{link.isReady ? (
+						<a
+							class="listen-btn"
+							href={link.url}
+							target="_blank"
+							rel="noopener"
+							aria-label={`Listen to ${subject} on ${link.label} (opens in a new tab)`}
+							data-cta-purpose="listen_podcast"
+							data-cta-placement={`${placement}_${link.platform}`}
+						>
+							{link.label}
+						</a>
+					) : (
+						<span class="listen-btn is-soon">
+							{link.label} <em>Soon</em>
+						</span>
+					)}
+				</li>
+			))
+		}
+	</ul>
+</div>

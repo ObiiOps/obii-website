@@ -36,7 +36,39 @@
 .ep-player video,.ep-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .ep-player .episode-error{position:absolute;left:20px;right:20px;bottom:14px;z-index:2;color:#fff;font-size:12px;text-align:center}
 
-@media(max-width:1050px){.ep-grid{grid-template-columns:repeat(2,1fr)}.ep-card.featured .ep-body h3{font-size:25px}}
+/* Running time and the listen buttons under each interview. */
+.ep-card:not(.featured){display:flex;flex-direction:column}
+.ep-card:not(.featured) .ep-body{flex:1;display:flex;flex-direction:column}
+.ep-meta{margin-top:8px;font-size:13px;font-weight:650;color:#586783}
+.ep-listen{margin-top:auto;padding-top:16px}
+.ep-listen .listen{padding-top:14px;border-top:1px solid #e9ecf8}
+.ep-card.featured .ep-meta{font-size:14px;margin-top:12px}
+.ep-card.featured .ep-listen{padding-top:22px}
+
+.listen{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.listen-label{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#586783}
+.listen-label svg{font-size:15px;color:#6256e7}
+.listen-list{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.listen-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border:1px solid #d6d2fb;border-radius:10px;background:#fff;color:#4233bc;font-size:13px;font-weight:750;white-space:nowrap;transition:background .2s ease,border-color .2s ease}
+a.listen-btn:hover{background:#f4f2ff;border-color:#b9b2f7}
+a.listen-btn:focus-visible{outline:3px solid #5148dd;outline-offset:3px}
+.listen-btn.is-soon{border-style:dashed;background:#f8f9ff;color:#586783;cursor:default}
+.listen-btn em{padding:2px 7px;border-radius:60px;background:#ecebff;color:#4233bc;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+.listen.dark .listen-label{color:#c9c3ff}
+.listen.dark .listen-label svg{color:#c9c3ff}
+.listen.dark .listen-btn{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff}
+.listen.dark a.listen-btn:hover{background:rgba(255,255,255,.22);border-color:#fff}
+.listen.dark a.listen-btn:focus-visible{outline-color:#fff}
+.listen.dark .listen-btn.is-soon{background:rgba(255,255,255,.06);color:#d7dcff}
+.listen.dark .listen-btn em{background:rgba(255,255,255,.18);color:#fff}
+
+/* The band under the interviews that presents the show as a podcast. */
+.podcast-band{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:26px;margin-top:28px;padding:30px 34px;border-radius:22px;background:linear-gradient(125deg,#131a46 0%,#332578 70%,#4b38b7 100%);color:#fff}
+.podcast-band-art{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border:1px solid rgba(255,255,255,.3);border-radius:20px;background:rgba(255,255,255,.1);font-size:34px;color:#fff}
+.podcast-band-copy h3{margin-top:7px;font-size:25px;line-height:1.2;letter-spacing:-.7px}
+.podcast-band-copy p{margin-top:8px;max-width:520px;font-size:14px;color:#d7dcff}
+
+@media(max-width:1050px){.ep-grid{grid-template-columns:repeat(2,1fr)}.ep-card.featured .ep-body h3{font-size:25px}.podcast-band{grid-template-columns:auto 1fr}.podcast-band .listen{grid-column:1/-1}}
 @media(max-width:760px){
 	.kochie-portrait img{height:300px}
 	.ep-grid{grid-template-columns:1fr;gap:16px}
@@ -46,5 +78,9 @@
 	.ep-card.featured .ep-poster{left:20px;top:17px}
 	.ep-card.featured .ep-poster strong{font-size:19px}
 	.ep-card.featured .ep-play{width:66px;height:66px;font-size:32px}
+	.ep-card.featured .ep-listen{padding-top:16px}
+	.podcast-band{grid-template-columns:1fr;gap:16px;padding:24px 20px}
+	.podcast-band-art{width:56px;height:56px;border-radius:16px;font-size:27px}
+	.podcast-band-copy h3{font-size:21px}
 }
-@media(prefers-reduced-motion:reduce){.ep-play{transition:none}.ep-play:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.ep-play,.listen-btn{transition:none}.ep-play:hover{transform:none}}

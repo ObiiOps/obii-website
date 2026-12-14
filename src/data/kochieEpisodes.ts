@@ -8,12 +8,32 @@ export interface KochieEpisode {
 	posterUrl: string;
 	/** Running time as shown on the card, for example "30:40". */
 	duration: string;
+	/** Link to this interview on Apple Podcasts. Leave empty until it is published: the button then shows "Soon". */
+	applePodcastsUrl: string;
+	/** Link to this interview on Spotify. Leave empty until it is published. */
+	spotifyUrl: string;
 }
+
+/** The podcast as a whole. Add the show's own links here once it is listed in each app. */
+export const KOCHIE_PODCAST = {
+	name: 'Koch & Co',
+	applePodcastsUrl: '',
+	spotifyUrl: '',
+} as const;
 
 const POSTER_DIR = '/images/kochie';
 
 function episode(slug: string, guest: string, title: string, youtubeId: string, duration: string): KochieEpisode {
-	return { slug, guest, title, youtubeId, duration, posterUrl: `${POSTER_DIR}/${slug}.jpg` };
+	return {
+		slug,
+		guest,
+		title,
+		youtubeId,
+		duration,
+		posterUrl: `${POSTER_DIR}/${slug}.jpg`,
+		applePodcastsUrl: '',
+		spotifyUrl: '',
+	};
 }
 
 export const KOCHIE_EPISODES: readonly KochieEpisode[] = [

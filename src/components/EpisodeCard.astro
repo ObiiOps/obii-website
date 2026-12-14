@@ -1,5 +1,7 @@
 ---
+import ListenLinks from './ListenLinks.astro';
 import PlayArrowIcon from './PlayArrowIcon.astro';
+import { minutesLabel } from '../lib/podcast';
 import type { KochieEpisode } from '../data/kochieEpisodes';
 
 interface Props {
@@ -44,5 +46,14 @@ const isAvailable = episode.youtubeId !== '';
 	<div class="ep-body">
 		<small>Kochie with {episode.guest}</small>
 		<h3>{episode.title}</h3>
+		<p class="ep-meta">Full interview · {minutesLabel(episode.duration)}</p>
+		<div class="ep-listen">
+			<ListenLinks
+				subject={`Kochie with ${episode.guest}`}
+				applePodcastsUrl={episode.applePodcastsUrl}
+				spotifyUrl={episode.spotifyUrl}
+				placement={`kochie_${episode.slug}`}
+			/>
+		</div>
 	</div>
 </article>
