@@ -1,0 +1,25 @@
+---
+/**
+ * The large player that opens over the page when a visitor presses play on an interview.
+ * It starts empty. The player script fills it with the chosen interview and empties it on close.
+ */
+---
+
+<dialog class="ep-theatre" data-episode-theatre aria-labelledby="ep-theatre-title">
+	<header class="ep-theatre-head">
+		<div>
+			<small data-theatre-kicker></small>
+			<h2 id="ep-theatre-title" data-theatre-headline></h2>
+		</div>
+		<button class="ep-theatre-close" type="button" data-theatre-close aria-label="Close the player">
+			<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24">
+				<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
+			</svg>
+		</button>
+	</header>
+	<div class="ep-theatre-stage" data-theatre-stage></div>
+	<p class="episode-error" data-theatre-error role="alert" hidden>
+		Sorry, the video could not be loaded. Please close this and try again.
+	</p>
+	<footer class="ep-theatre-foot" data-theatre-listen></footer>
+</dialog>

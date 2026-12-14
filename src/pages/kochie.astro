@@ -1,6 +1,7 @@
 ---
 import SubPage from '../layouts/SubPage.astro';
 import EpisodeCard from '../components/EpisodeCard.astro';
+import EpisodeTheatre from '../components/EpisodeTheatre.astro';
 import HeadphonesIcon from '../components/HeadphonesIcon.astro';
 import ListenLinks from '../components/ListenLinks.astro';
 import { KOCHIE_EPISODES, KOCHIE_PODCAST } from '../data/kochieEpisodes';
@@ -80,6 +81,7 @@ const [featuredEpisode, ...otherEpisodes] = KOCHIE_EPISODES;
 						tone="dark"
 					/>
 				</aside>
+				<EpisodeTheatre />
 			</div>
 		</section>
 		<section class="section alt">

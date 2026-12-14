@@ -5,6 +5,11 @@ const YOUTUBE_PAUSE_COMMAND = JSON.stringify({ event: 'command', func: 'pauseVid
 const PLAY_BUTTON_SELECTOR = '[data-episode-play]';
 const ERROR_SELECTOR = '[data-episode-error]';
 const PLAYING_CLASS = 'is-playing';
+const THEATRE_SELECTOR = '[data-episode-theatre]';
+const LISTEN_SELECTOR = '.listen';
+const DARK_LISTEN_CLASS = 'dark';
+// Below this width a card already fills the screen, so the interview plays inside the card.
+const THEATRE_MEDIA_QUERY = '(min-width: 761px)';
 
 /** The tracking tools that may be on the page. Each one is absent on previews and local builds. */
 interface TrackedWindow extends Window {
@@ -49,11 +54,77 @@ function createYoutubeFrame(videoId: string, title: string): HTMLIFrameElement {
 	return frame;
 }
 
+/** True when the page has the large player and the screen is wide enough for it to be an improvement. */
+function canUseTheatre(theatre: HTMLDialogElement | null): theatre is HTMLDialogElement {
+	return theatre !== null && typeof theatre.showModal === 'function' && window.matchMedia(THEATRE_MEDIA_QUERY).matches;
+}
+
+/** Copies the card's listen buttons into the large player, restyled for its dark background. */
+function copyListenLinks(player: HTMLElement): Node | null {
+	const listen = player.closest('article')?.querySelector<HTMLElement>(LISTEN_SELECTOR);
+	if (!listen) return null;
+
+	const copy = listen.cloneNode(true) as HTMLElement;
+	copy.classList.add(DARK_LISTEN_CLASS);
+	return copy;
+}
+
+/** Plays the interview in the large player that opens over the page. */
+function openTheatre(theatre: HTMLDialogElement, player: HTMLElement, videoId: string): void {
+	const title = player.dataset.title ?? '';
+	const stage = theatre.querySelector<HTMLElement>('[data-theatre-stage]');
+	const errorMessage = theatre.querySelector<HTMLElement>('[data-theatre-error]');
+	const kicker = theatre.querySelector<HTMLElement>('[data-theatre-kicker]');
+	const headline = theatre.querySelector<HTMLElement>('[data-theatre-headline]');
+	const listenSlot = theatre.querySelector<HTMLElement>('[data-theatre-listen]');
+	if (!stage) return;
+
+	if (kicker) kicker.textContent = player.dataset.kicker ?? '';
+	if (headline) headline.textContent = player.dataset.headline ?? title;
+	const listenLinks = copyListenLinks(player);
+	listenSlot?.replaceChildren(...(listenLinks ? [listenLinks] : []));
+
+	let frame: HTMLIFrameElement | null = null;
+	try {
+		frame = createYoutubeFrame(videoId, title);
+	} catch {
+		frame = null;
+	}
+	if (errorMessage) errorMessage.hidden = frame !== null;
+	stage.replaceChildren(...(frame ? [frame] : []));
+
+	if (frame) pauseOtherPlayers(frame);
+	theatre.showModal();
+	if (frame) reportPlay(title);
+}
+
+/** Closes the large player from its button or a click outside it, and stops the video on any close. */
+function setUpTheatre(theatre: HTMLDialogElement): void {
+	theatre.querySelector('[data-theatre-close]')?.addEventListener('click', () => theatre.close());
+	theatre.addEventListener('click', (event) => {
+		if (event.target === theatre) theatre.close();
+	});
+	// Removing the player is what stops the sound. The browser returns focus to the play button.
+	theatre.addEventListener('close', () => {
+		theatre.querySelector('[data-theatre-stage]')?.replaceChildren();
+	});
+}
+
 /** Swaps the poster for the full interview on YouTube once the visitor presses play. */
-function setUpYoutubePlayer(player: HTMLElement, button: HTMLButtonElement, videoId: string): void {
+function setUpYoutubePlayer(
+	player: HTMLElement,
+	button: HTMLButtonElement,
+	videoId: string,
+	theatre: HTMLDialogElement | null,
+): void {
 	const errorMessage = player.querySelector<HTMLElement>(ERROR_SELECTOR);
 
 	button.addEventListener('click', () => {
+		if (canUseTheatre(theatre)) {
+			openTheatre(theatre, player, videoId);
+			return;
+		}
+
 		const title = player.dataset.title ?? '';
 		let frame: HTMLIFrameElement;
 		try {
@@ -94,14 +165,14 @@ function createVideo(src: string, startSeconds: number, title: string): HTMLVide
 	return video;
 }
 
-function setUpPlayer(player: HTMLElement): void {
+function setUpPlayer(player: HTMLElement, theatre: HTMLDialogElement | null): void {
 	const button = player.querySelector<HTMLButtonElement>(PLAY_BUTTON_SELECTOR);
 	const errorMessage = player.querySelector<HTMLElement>(ERROR_SELECTOR);
 	if (!button) return;
 
 	const youtubeId = player.dataset.youtubeId;
 	if (youtubeId) {
-		setUpYoutubePlayer(player, button, youtubeId);
+		setUpYoutubePlayer(player, button, youtubeId, theatre);
 		return;
 	}
 
@@ -150,5 +221,8 @@ function pauseWhenOutOfView(player: HTMLElement, pause: () => void): void {
 }
 
 export function initEpisodePlayers(): void {
-	document.querySelectorAll<HTMLElement>(PLAYER_SELECTOR).forEach(setUpPlayer);
+	const theatre = document.querySelector<HTMLDialogElement>(THEATRE_SELECTOR);
+	if (theatre) setUpTheatre(theatre);
+
+	document.querySelectorAll<HTMLElement>(PLAYER_SELECTOR).forEach((player) => setUpPlayer(player, theatre));
 }

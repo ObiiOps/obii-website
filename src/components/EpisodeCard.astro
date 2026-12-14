@@ -19,7 +19,14 @@ const isAvailable = episode.youtubeId !== '';
 <article class:list={['ep-card', { featured }]} id={episode.slug}>
 	{
 		isAvailable ? (
-			<div class="ep-player has-poster" data-episode-player data-youtube-id={episode.youtubeId} data-title={playerTitle}>
+			<div
+				class="ep-player has-poster"
+				data-episode-player
+				data-youtube-id={episode.youtubeId}
+				data-title={playerTitle}
+				data-kicker={`Kochie with ${episode.guest}`}
+				data-headline={episode.title}
+			>
 				<img class="ep-thumb" src={episode.posterUrl} alt="" width="1280" height="720" loading="lazy" decoding="async" />
 				<div class="ep-poster">
 					<span>KOCHIE WITH</span>
