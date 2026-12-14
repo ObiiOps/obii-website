@@ -5,3 +5,21 @@
 /whyOBII / 301
 /WHYOBII / 301
 /why-obii / 301
+
+# Pages of the previous website that search engines still list.
+/howitworks /how-it-works/ 301
+/HowItWorks /how-it-works/ 301
+/about /how-it-works/ 301
+/About /how-it-works/ 301
+/earlyaccess /pricing/ 301
+/EarlyAccess /pricing/ 301
+/investorplatform / 301
+/InvestorPlatform / 301
+/platforms / 301
+/Platforms / 301
+/expertportal / 301
+/ExpertPortal / 301
+/privacy https://investors.obii.ai/privacy-policy 301
+/Privacy https://investors.obii.ai/privacy-policy 301
+/terms https://investors.obii.ai/terms-of-service 301
+/Terms https://investors.obii.ai/terms-of-service 301
