@@ -1,0 +1,103 @@
+/* Kochie interviews page: hero portrait, episode cards and the inline video player. */
+.kochie-portrait{background:#25235e;border:1px solid #6d67b8;border-radius:15px;overflow:hidden}
+.kochie-portrait img{display:block;width:100%;height:400px;object-fit:cover;object-position:center top}
+.kochie-portrait figcaption{background:#221d56;padding:13px 16px;color:#fff;font-size:14px}
+.kochie-portrait figcaption span{display:block;font-size:11px;color:#c7c5e7;margin-top:2px}
+.kochie-portrait{margin:0}
+
+.ep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.ep-card{background:#fff;border:1px solid #dfe4f6;border-radius:18px;overflow:hidden;box-shadow:0 8px 29px rgba(32,39,110,.05);scroll-margin-top:24px}
+.ep-card.featured{grid-column:1/-1;display:grid;grid-template-columns:1.35fr 1fr;align-items:center}
+.ep-body{padding:18px 20px 21px}
+.ep-body small{display:block;font-weight:800;font-size:12px;color:#6256e7;margin-bottom:7px}
+.ep-body h3{font-size:19px;line-height:1.25;letter-spacing:-.4px}
+.ep-card.featured .ep-body{padding:28px 32px}
+.ep-card.featured .ep-body h3{font-size:30px;letter-spacing:-1px;line-height:1.15}
+
+.ep-player{position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(135deg,#151d47,#3a2f9b)}
+.ep-player:before{content:"";position:absolute;width:120%;height:85%;transform:rotate(19deg);background:linear-gradient(90deg,transparent,rgba(157,144,255,.3));border-radius:50%;pointer-events:none}
+.ep-poster{position:absolute;left:20px;top:17px;right:20px;color:#fff}
+.ep-poster span{display:block;font-size:10px;font-weight:800;letter-spacing:1.4px;color:#c9c3ff}
+.ep-poster strong{display:block;font-size:19px;line-height:1.2;margin-top:3px}
+.ep-card.featured .ep-poster{left:28px;top:24px}
+.ep-card.featured .ep-poster strong{font-size:26px}
+.ep-play{position:relative;z-index:2;width:66px;height:66px;display:flex;align-items:center;justify-content:center;padding:0;border:2px solid #fff;border-radius:50%;background:rgba(255,255,255,.13);color:#fff;font-size:32px;cursor:pointer;transition:background .2s ease,transform .2s ease}
+.ep-play:hover{background:rgba(255,255,255,.26);transform:scale(1.05)}
+.ep-play:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.ep-card.featured .ep-play{width:84px;height:84px;font-size:40px}
+.ep-soon{position:relative;z-index:2;padding:8px 14px;border:1px solid rgba(255,255,255,.55);border-radius:60px;color:#fff;font-size:12px;font-weight:750}
+.ep-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ep-player.has-poster:before{inset:0;width:auto;height:auto;transform:none;border-radius:0;background:linear-gradient(180deg,rgba(10,16,48,.72) 0,rgba(10,16,48,.12) 42%,rgba(10,16,48,.5) 100%);z-index:1}
+.ep-player.has-poster .ep-poster{z-index:2}
+.ep-duration{position:absolute;right:12px;bottom:12px;z-index:2;padding:3px 8px;border-radius:6px;background:rgba(8,12,36,.78);color:#fff;font-size:11px;font-weight:750}
+.ep-player.is-playing .ep-thumb,.ep-player.is-playing .ep-duration{display:none}
+.ep-player.is-playing{background:#000}
+.ep-player.is-playing:before,.ep-player.is-playing .ep-poster,.ep-player.is-playing .ep-play{display:none}
+.ep-player video,.ep-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.ep-player .episode-error{position:absolute;left:20px;right:20px;bottom:14px;z-index:2;color:#fff;font-size:12px;text-align:center}
+
+/* Running time and the listen buttons under each interview. */
+.ep-card:not(.featured){display:flex;flex-direction:column}
+.ep-card:not(.featured) .ep-body{flex:1;display:flex;flex-direction:column}
+.ep-meta{margin-top:8px;font-size:13px;font-weight:650;color:#586783}
+.ep-listen{margin-top:auto;padding-top:16px}
+.ep-listen .listen{padding-top:14px;border-top:1px solid #e9ecf8}
+.ep-card.featured .ep-meta{font-size:14px;margin-top:12px}
+.ep-card.featured .ep-listen{padding-top:22px}
+
+.listen{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.listen-label{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#586783}
+.listen-label svg{font-size:15px;color:#6256e7}
+.listen-list{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.listen-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border:1px solid #d6d2fb;border-radius:10px;background:#fff;color:#4233bc;font-size:13px;font-weight:750;white-space:nowrap;transition:background .2s ease,border-color .2s ease}
+a.listen-btn:hover{background:#f4f2ff;border-color:#b9b2f7}
+a.listen-btn:focus-visible{outline:3px solid #5148dd;outline-offset:3px}
+.listen-btn.is-soon{border-style:dashed;background:#f8f9ff;color:#586783;cursor:default}
+.listen-btn em{padding:2px 7px;border-radius:60px;background:#ecebff;color:#4233bc;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+.listen.dark .listen-label{color:#c9c3ff}
+.listen.dark .listen-label svg{color:#c9c3ff}
+.listen.dark .listen-btn{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff}
+.listen.dark a.listen-btn:hover{background:rgba(255,255,255,.22);border-color:#fff}
+.listen.dark a.listen-btn:focus-visible{outline-color:#fff}
+.listen.dark .listen-btn.is-soon{background:rgba(255,255,255,.06);color:#d7dcff}
+.listen.dark .listen-btn em{background:rgba(255,255,255,.18);color:#fff}
+
+/* The band under the interviews that presents the show as a podcast. */
+.podcast-band{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:26px;margin-top:28px;padding:30px 34px;border-radius:22px;background:linear-gradient(125deg,#131a46 0%,#332578 70%,#4b38b7 100%);color:#fff}
+.podcast-band-art{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border:1px solid rgba(255,255,255,.3);border-radius:20px;background:rgba(255,255,255,.1);font-size:34px;color:#fff}
+.podcast-band-copy h3{margin-top:7px;font-size:25px;line-height:1.2;letter-spacing:-.7px}
+.podcast-band-copy p{margin-top:8px;max-width:520px;font-size:14px;color:#d7dcff}
+
+/* The large player that opens over the page. Its width also respects the window's height so nothing is cut off. */
+.ep-theatre{width:min(1120px,calc(100vw - 48px),calc((100vh - 230px)*16/9));max-width:none;max-height:none;padding:0;border:1px solid rgba(196,197,255,.25);border-radius:20px;background:#0e1836;color:#fff;overflow:hidden;box-shadow:0 28px 80px rgba(3,9,30,.6)}
+.ep-theatre::backdrop{background:rgba(6,10,30,.84)}
+html:has(.ep-theatre[open]){overflow:hidden}
+.ep-theatre-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 16px 16px 24px}
+.ep-theatre-head small{display:block;font-size:12px;font-weight:800;color:#c9c3ff}
+.ep-theatre-head h2{margin-top:3px;font-size:23px;line-height:1.2;letter-spacing:-.6px}
+.ep-theatre-close{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer;transition:background .2s ease}
+.ep-theatre-close:hover{background:rgba(255,255,255,.22)}
+.ep-theatre-close:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ep-theatre-stage{aspect-ratio:16/9;background:#000}
+.ep-theatre-stage iframe{display:block;width:100%;height:100%;border:0}
+.ep-theatre .episode-error{padding:14px 24px 0;color:#fff;font-size:13px}
+.ep-theatre-foot{padding:16px 24px 18px}
+.ep-theatre-foot:empty{display:none}
+.ep-theatre-foot .listen{flex-direction:row;align-items:center;gap:16px}
+
+@media(max-width:1050px){.ep-grid{grid-template-columns:repeat(2,1fr)}.ep-card.featured .ep-body h3{font-size:25px}.podcast-band{grid-template-columns:auto 1fr}.podcast-band .listen{grid-column:1/-1}}
+@media(max-width:760px){
+	.kochie-portrait img{height:300px}
+	.ep-grid{grid-template-columns:1fr;gap:16px}
+	.ep-card.featured{display:block}
+	.ep-card.featured .ep-body{padding:18px 20px 21px}
+	.ep-card.featured .ep-body h3{font-size:21px;letter-spacing:-.5px}
+	.ep-card.featured .ep-poster{left:20px;top:17px}
+	.ep-card.featured .ep-poster strong{font-size:19px}
+	.ep-card.featured .ep-play{width:66px;height:66px;font-size:32px}
+	.ep-card.featured .ep-listen{padding-top:16px}
+	.podcast-band{grid-template-columns:1fr;gap:16px;padding:24px 20px}
+	.podcast-band-art{width:56px;height:56px;border-radius:16px;font-size:27px}
+	.podcast-band-copy h3{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){.ep-play,.listen-btn,.ep-theatre-close{transition:none}.ep-play:hover{transform:none}}

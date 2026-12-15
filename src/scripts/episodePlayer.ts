@@ -1,7 +1,148 @@
+import { YOUTUBE_EMBED_ORIGIN, youtubeEmbedUrl } from '../lib/youtube';
+
 const PLAYER_SELECTOR = '[data-episode-player]';
+const YOUTUBE_PAUSE_COMMAND = JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] });
 const PLAY_BUTTON_SELECTOR = '[data-episode-play]';
 const ERROR_SELECTOR = '[data-episode-error]';
 const PLAYING_CLASS = 'is-playing';
+const THEATRE_SELECTOR = '[data-episode-theatre]';
+const LISTEN_SELECTOR = '.listen';
+const DARK_LISTEN_CLASS = 'dark';
+// Below this width a card already fills the screen, so the interview plays inside the card.
+const THEATRE_MEDIA_QUERY = '(min-width: 761px)';
+
+/** The tracking tools that may be on the page. Each one is absent on previews and local builds. */
+interface TrackedWindow extends Window {
+	dataLayer?: unknown[];
+	posthog?: { capture: (eventName: string, properties?: Record<string, unknown>) => void };
+	fbq?: (command: string, eventName: string, properties?: Record<string, unknown>) => void;
+}
+
+/** Tells each tracking tool that a visitor started an episode. */
+function reportPlay(title: string): void {
+	const tracked = window as TrackedWindow;
+	const pagePath = window.location.pathname;
+
+	tracked.dataLayer?.push({ event: 'episode_play', episode_title: title, page_path: pagePath });
+	tracked.posthog?.capture('episode_played', { episode_title: title, page_path: pagePath });
+	tracked.fbq?.('trackCustom', 'EpisodePlay', { title });
+}
+
+/** Asks an embedded YouTube player to pause. It is ignored if the player has not finished loading. */
+function pauseYoutubeFrame(frame: HTMLIFrameElement): void {
+	frame.contentWindow?.postMessage(YOUTUBE_PAUSE_COMMAND, YOUTUBE_EMBED_ORIGIN);
+}
+
+/** Keeps one episode playing at a time on pages with several players. */
+function pauseOtherPlayers(current: HTMLElement): void {
+	document.querySelectorAll<HTMLVideoElement>(`${PLAYER_SELECTOR} video`).forEach((video) => {
+		if (video !== current && !video.paused) video.pause();
+	});
+	document.querySelectorAll<HTMLIFrameElement>(`${PLAYER_SELECTOR} iframe`).forEach((frame) => {
+		if (frame !== current) pauseYoutubeFrame(frame);
+	});
+}
+
+function createYoutubeFrame(videoId: string, title: string): HTMLIFrameElement {
+	const frame = document.createElement('iframe');
+	frame.src = youtubeEmbedUrl(videoId);
+	frame.title = title;
+	frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+	frame.allowFullscreen = true;
+	// YouTube refuses to play when the page hides where the visitor came from.
+	frame.referrerPolicy = 'strict-origin-when-cross-origin';
+	return frame;
+}
+
+/** True when the page has the large player and the screen is wide enough for it to be an improvement. */
+function canUseTheatre(theatre: HTMLDialogElement | null): theatre is HTMLDialogElement {
+	return theatre !== null && typeof theatre.showModal === 'function' && window.matchMedia(THEATRE_MEDIA_QUERY).matches;
+}
+
+/** Copies the card's listen buttons into the large player, restyled for its dark background. */
+function copyListenLinks(player: HTMLElement): Node | null {
+	const listen = player.closest('article')?.querySelector<HTMLElement>(LISTEN_SELECTOR);
+	if (!listen) return null;
+
+	const copy = listen.cloneNode(true) as HTMLElement;
+	copy.classList.add(DARK_LISTEN_CLASS);
+	return copy;
+}
+
+/** Plays the interview in the large player that opens over the page. */
+function openTheatre(theatre: HTMLDialogElement, player: HTMLElement, videoId: string): void {
+	const title = player.dataset.title ?? '';
+	const stage = theatre.querySelector<HTMLElement>('[data-theatre-stage]');
+	const errorMessage = theatre.querySelector<HTMLElement>('[data-theatre-error]');
+	const kicker = theatre.querySelector<HTMLElement>('[data-theatre-kicker]');
+	const headline = theatre.querySelector<HTMLElement>('[data-theatre-headline]');
+	const listenSlot = theatre.querySelector<HTMLElement>('[data-theatre-listen]');
+	if (!stage) return;
+
+	if (kicker) kicker.textContent = player.dataset.kicker ?? '';
+	if (headline) headline.textContent = player.dataset.headline ?? title;
+	const listenLinks = copyListenLinks(player);
+	listenSlot?.replaceChildren(...(listenLinks ? [listenLinks] : []));
+
+	let frame: HTMLIFrameElement | null = null;
+	try {
+		frame = createYoutubeFrame(videoId, title);
+	} catch {
+		frame = null;
+	}
+	if (errorMessage) errorMessage.hidden = frame !== null;
+	stage.replaceChildren(...(frame ? [frame] : []));
+
+	if (frame) pauseOtherPlayers(frame);
+	theatre.showModal();
+	if (frame) reportPlay(title);
+}
+
+/** Closes the large player from its button or a click outside it, and stops the video on any close. */
+function setUpTheatre(theatre: HTMLDialogElement): void {
+	theatre.querySelector('[data-theatre-close]')?.addEventListener('click', () => theatre.close());
+	theatre.addEventListener('click', (event) => {
+		if (event.target === theatre) theatre.close();
+	});
+	// Removing the player is what stops the sound. The browser returns focus to the play button.
+	theatre.addEventListener('close', () => {
+		theatre.querySelector('[data-theatre-stage]')?.replaceChildren();
+	});
+}
+
+/** Swaps the poster for the full interview on YouTube once the visitor presses play. */
+function setUpYoutubePlayer(
+	player: HTMLElement,
+	button: HTMLButtonElement,
+	videoId: string,
+	theatre: HTMLDialogElement | null,
+): void {
+	const errorMessage = player.querySelector<HTMLElement>(ERROR_SELECTOR);
+
+	button.addEventListener('click', () => {
+		if (canUseTheatre(theatre)) {
+			openTheatre(theatre, player, videoId);
+			return;
+		}
+
+		const title = player.dataset.title ?? '';
+		let frame: HTMLIFrameElement;
+		try {
+			frame = createYoutubeFrame(videoId, title);
+		} catch {
+			if (errorMessage) errorMessage.hidden = false;
+			return;
+		}
+
+		if (errorMessage) errorMessage.hidden = true;
+		pauseOtherPlayers(frame);
+		player.classList.add(PLAYING_CLASS);
+		player.append(frame);
+		frame.focus();
+		reportPlay(title);
+		pauseWhenOutOfView(player, () => pauseYoutubeFrame(frame));
+	});
+}
 
 function createVideo(src: string, startSeconds: number, title: string): HTMLVideoElement {
 	const video = document.createElement('video');
@@ -24,12 +165,20 @@ function createVideo(src: string, startSeconds: number, title: string): HTMLVide
 	return video;
 }
 
-function setUpPlayer(player: HTMLElement): void {
+function setUpPlayer(player: HTMLElement, theatre: HTMLDialogElement | null): void {
 	const button = player.querySelector<HTMLButtonElement>(PLAY_BUTTON_SELECTOR);
 	const errorMessage = player.querySelector<HTMLElement>(ERROR_SELECTOR);
+	if (!button) return;
+
+	const youtubeId = player.dataset.youtubeId;
+	if (youtubeId) {
+		setUpYoutubePlayer(player, button, youtubeId, theatre);
+		return;
+	}
+
 	const src = player.dataset.src;
 	const startSeconds = Number(player.dataset.start ?? 0);
-	if (!button || !src || !Number.isFinite(startSeconds)) return;
+	if (!src || !Number.isFinite(startSeconds)) return;
 
 	button.addEventListener('click', () => {
 		const video = createVideo(src, startSeconds, player.dataset.title ?? '');
@@ -44,6 +193,9 @@ function setUpPlayer(player: HTMLElement): void {
 			{ once: true },
 		);
 
+		video.addEventListener('play', () => pauseOtherPlayers(video));
+		video.addEventListener('playing', () => reportPlay(player.dataset.title ?? ''), { once: true });
+
 		if (errorMessage) errorMessage.hidden = true;
 		player.classList.add(PLAYING_CLASS);
 		player.append(video);
@@ -51,21 +203,26 @@ function setUpPlayer(player: HTMLElement): void {
 
 		// The click allows playback with sound. If the browser still refuses, the controls stay available.
 		video.play().catch(() => undefined);
-		pauseWhenOutOfView(player, video);
+		pauseWhenOutOfView(player, () => {
+			if (!video.paused) video.pause();
+		});
 	});
 }
 
 /** Stops playback once the visitor scrolls the player off screen. They press play to resume. */
-function pauseWhenOutOfView(player: HTMLElement, video: HTMLVideoElement): void {
+function pauseWhenOutOfView(player: HTMLElement, pause: () => void): void {
 	if (!('IntersectionObserver' in window)) return;
 
 	const observer = new IntersectionObserver((entries) => {
 		const isOutOfView = entries.some((entry) => !entry.isIntersecting);
-		if (isOutOfView && !video.paused) video.pause();
+		if (isOutOfView) pause();
 	});
 	observer.observe(player);
 }
 
 export function initEpisodePlayers(): void {
-	document.querySelectorAll<HTMLElement>(PLAYER_SELECTOR).forEach(setUpPlayer);
+	const theatre = document.querySelector<HTMLDialogElement>(THEATRE_SELECTOR);
+	if (theatre) setUpTheatre(theatre);
+
+	document.querySelectorAll<HTMLElement>(PLAYER_SELECTOR).forEach((player) => setUpPlayer(player, theatre));
 }

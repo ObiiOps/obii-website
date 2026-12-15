@@ -95,6 +95,46 @@ export function membershipSchema(plans: readonly MembershipPlan[], base: string 
 	};
 }
 
+export interface VideoEntry {
+	name: string;
+	description: string;
+	/** Site path of the poster image. */
+	thumbnailPath: string;
+	/** The day the video was published, as YYYY-MM-DD. */
+	uploadDate: string;
+	/** Running time as shown on the page, for example "34:29". */
+	duration: string;
+	/** Address of the embedded player. */
+	embedUrl: string;
+}
+
+const RUNNING_TIME_PATTERN = /^(\d+):([0-5]\d)$/;
+
+/** Turns a running time such as "34:29" into the form search engines read, "PT34M29S". */
+export function isoDuration(duration: string): string {
+	const match = RUNNING_TIME_PATTERN.exec(duration);
+	if (!match) {
+		throw new Error(`Not a running time in minutes and seconds: "${duration}"`);
+	}
+
+	return `PT${Number(match[1])}M${Number(match[2])}S`;
+}
+
+/** One video on a page, so search engines can list it with its poster, date and length. */
+export function videoSchema(video: VideoEntry, base: string | URL = SITE_URL): JsonLd {
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'VideoObject',
+		name: video.name,
+		description: video.description,
+		thumbnailUrl: absoluteUrl(video.thumbnailPath, base),
+		uploadDate: video.uploadDate,
+		duration: isoDuration(video.duration),
+		embedUrl: video.embedUrl,
+		publisher: { '@id': absoluteUrl('/#organization', base) },
+	};
+}
+
 export function websiteSchema(base: string | URL = SITE_URL): JsonLd {
 	return {
 		'@context': 'https://schema.org',

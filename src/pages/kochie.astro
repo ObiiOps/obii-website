@@ -1,0 +1,150 @@
+---
+import SubPage from '../layouts/SubPage.astro';
+import EpisodeCard from '../components/EpisodeCard.astro';
+import EpisodeTheatre from '../components/EpisodeTheatre.astro';
+import HeadphonesIcon from '../components/HeadphonesIcon.astro';
+import ListenLinks from '../components/ListenLinks.astro';
+import { KOCHIE_EPISODES, KOCHIE_PODCAST, KOCHIE_PUBLISHED_ON } from '../data/kochieEpisodes';
+import { appRegisterUrl } from '../lib/app';
+import { videoSchema } from '../lib/seo';
+import { YOUTUBE_EMBED_ORIGIN } from '../lib/youtube';
+import '../styles/episodes.css';
+
+const title = "Kochie's exclusive interviews | OBII";
+const description =
+	"Watch David Koch's exclusive interviews with Australian market experts in full, then research what experts have said about the shares you follow with a 7-day free trial of OBII.";
+
+const [featuredEpisode, ...otherEpisodes] = KOCHIE_EPISODES;
+
+const videoData = KOCHIE_EPISODES.filter((episode) => episode.youtubeId !== '').map((episode) =>
+	videoSchema(
+		{
+			name: `Kochie with ${episode.guest}: ${episode.title}`,
+			description: `David “Kochie” Koch interviews ${episode.guest} for ${KOCHIE_PODCAST.name}. Full interview, free to watch on OBII.`,
+			thumbnailPath: episode.posterUrl,
+			uploadDate: KOCHIE_PUBLISHED_ON,
+			duration: episode.duration,
+			embedUrl: `${YOUTUBE_EMBED_ORIGIN}/embed/${episode.youtubeId}`,
+		},
+		Astro.site,
+	),
+);
+---
+
+<SubPage title={title} description={description} jsonLd={videoData}>
+	<section slot="hero" class="hero">
+		<div class="wrap hero-grid">
+			<div>
+				<div class="eyebrow light">KOCH &amp; CO · KOCHIE'S EXCLUSIVE INTERVIEWS</div>
+				<h1>Kochie asks the questions. <em>The experts reveal their thinking.</em></h1>
+				<p class="lede">
+					From AI’s next big winners to the risks hiding in popular investments, challenge the consensus, explore the
+					big calls and hear fresh perspectives from the people putting their money where their mouth is. Then take the
+					conversation further. Go behind the headlines with <strong>OBII</strong> to research the ideas, test the
+					thinking and uncover what matters to your portfolio.
+				</p>
+				<div class="hero-actions">
+					<a class="btn" href={appRegisterUrl} data-cta-purpose="start_trial" data-cta-placement="kochie_hero">
+						Try OBII free for 7 days <span>→</span>
+					</a>
+					<a class="btn ghost" href="#interviews" data-cta-purpose="watch_interviews" data-cta-placement="kochie_hero">
+						Watch the interviews ↓
+					</a>
+				</div>
+				<p class="promise">7 days free · No credit card required · Your choice to subscribe</p>
+				<div class="mini-proof"><span>Market experts</span><span>Watch or listen</span><span>Your decision</span></div>
+			</div>
+			<div class="hero-art" style="padding:13px">
+				<figure class="kochie-portrait">
+					<img src="/images/kochie.jpg" alt="David Koch" width="750" height="999" />
+					<figcaption><strong>David “Kochie” Koch</strong><span>ausbiz</span></figcaption>
+				</figure>
+			</div>
+		</div>
+	</section>
+	<div class="brandstrip">
+		<div class="wrap brandstrip-inner">
+			<img src="/images/ausbiz_logo.png" alt="ausbiz" />
+			<span><strong>Conversations that matter. Research to go deeper.</strong> ausbiz brings you the people and ideas shaping markets. OBII helps you understand what matters.</span>
+		</div>
+	</div>
+	<main>
+		<section class="section" id="interviews">
+			<div class="wrap">
+				<div class="section-head">
+					<div class="eyebrow">THE INTERVIEWS</div>
+					<h2>Conversations with Kochie.</h2>
+					<p>Full interviews, free to watch. Press play on any interview, or listen in your podcast app.</p>
+				</div>
+				<div class="ep-grid">
+					{featuredEpisode && <EpisodeCard episode={featuredEpisode} featured />}
+					{otherEpisodes.map((episode) => <EpisodeCard episode={episode} />)}
+				</div>
+				<aside class="podcast-band" aria-labelledby="podcast-band-title">
+					<div class="podcast-band-art" aria-hidden="true"><HeadphonesIcon /></div>
+					<div class="podcast-band-copy">
+						<div class="eyebrow light">ALSO A PODCAST</div>
+						<h3 id="podcast-band-title">Prefer to listen? Take {KOCHIE_PODCAST.name} with you.</h3>
+						<p>
+							{KOCHIE_PODCAST.name} is a podcast too. Listen in your favourite app, then come back to research what you
+							heard.
+						</p>
+					</div>
+					<ListenLinks
+						subject={KOCHIE_PODCAST.name}
+						applePodcastsUrl={KOCHIE_PODCAST.applePodcastsUrl}
+						spotifyUrl={KOCHIE_PODCAST.spotifyUrl}
+						placement="kochie_band"
+						tone="dark"
+					/>
+				</aside>
+				<EpisodeTheatre />
+			</div>
+		</section>
+		<section class="section alt">
+			<div class="wrap">
+				<div class="section-head">
+					<div class="eyebrow">FROM WATCHING TO RESEARCHING</div>
+					<h2>Heard something worth a closer look?</h2>
+					<p>OBII helps you research expert commentary on the shares you follow, with the original source one click away.</p>
+				</div>
+				<div class="cols3">
+					<article class="info-card">
+						<div class="iconbox">⌕</div>
+						<h3>Find the expert</h3>
+						<p>Search a real name or a company and see relevant commentary in the research record.</p>
+					</article>
+					<article class="info-card">
+						<div class="iconbox">↗</div>
+						<h3>Check the interview</h3>
+						<p>Keep the expert's original words and dated source at the centre of the research.</p>
+					</article>
+					<article class="info-card">
+						<div class="iconbox">◎</div>
+						<h3>Follow the people</h3>
+						<p>Follow the experts you trust and return as new source-linked commentary appears.</p>
+					</article>
+				</div>
+			</div>
+		</section>
+		<section class="section small">
+			<div class="wrap">
+				<div class="cta-panel">
+					<div>
+						<h2>Research what the experts said. Make up your own mind.</h2>
+						<p>7 days free. No credit card required. Your choice to subscribe.</p>
+					</div>
+					<a class="btn" href={appRegisterUrl} data-cta-purpose="start_trial" data-cta-placement="kochie_closing">
+						Try OBII free for 7 days →
+					</a>
+				</div>
+			</div>
+		</section>
+	</main>
+</SubPage>
+
+<script>
+	import { initEpisodePlayers } from '../scripts/episodePlayer';
+
+	initEpisodePlayers();
+</script>
