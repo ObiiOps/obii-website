@@ -1,7 +1,9 @@
+import { VIMEO_EMBED_ORIGIN, vimeoEmbedUrl, type VimeoVideo } from '../lib/vimeo';
 import { YOUTUBE_EMBED_ORIGIN, youtubeEmbedUrl } from '../lib/youtube';
 
 const PLAYER_SELECTOR = '[data-episode-player]';
 const YOUTUBE_PAUSE_COMMAND = JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] });
+const VIMEO_PAUSE_COMMAND = JSON.stringify({ method: 'pause' });
 const PLAY_BUTTON_SELECTOR = '[data-episode-play]';
 const ERROR_SELECTOR = '[data-episode-error]';
 const PLAYING_CLASS = 'is-playing';
@@ -28,8 +30,12 @@ function reportPlay(title: string): void {
 	tracked.fbq?.('trackCustom', 'EpisodePlay', { title });
 }
 
-/** Asks an embedded YouTube player to pause. It is ignored if the player has not finished loading. */
-function pauseYoutubeFrame(frame: HTMLIFrameElement): void {
+/** Asks an embedded player to pause. It is ignored if the player has not finished loading. */
+function pauseFrame(frame: HTMLIFrameElement): void {
+	if (frame.src.startsWith(`${VIMEO_EMBED_ORIGIN}/`)) {
+		frame.contentWindow?.postMessage(VIMEO_PAUSE_COMMAND, VIMEO_EMBED_ORIGIN);
+		return;
+	}
 	frame.contentWindow?.postMessage(YOUTUBE_PAUSE_COMMAND, YOUTUBE_EMBED_ORIGIN);
 }
 
@@ -39,7 +45,7 @@ function pauseOtherPlayers(current: HTMLElement): void {
 		if (video !== current && !video.paused) video.pause();
 	});
 	document.querySelectorAll<HTMLIFrameElement>(`${PLAYER_SELECTOR} iframe`).forEach((frame) => {
-		if (frame !== current) pauseYoutubeFrame(frame);
+		if (frame !== current) pauseFrame(frame);
 	});
 }
 
@@ -51,6 +57,17 @@ function createYoutubeFrame(videoId: string, title: string): HTMLIFrameElement {
 	frame.allowFullscreen = true;
 	// YouTube refuses to play when the page hides where the visitor came from.
 	frame.referrerPolicy = 'strict-origin-when-cross-origin';
+	return frame;
+}
+
+function createVimeoFrame(video: VimeoVideo, startSeconds: number, title: string): HTMLIFrameElement {
+	const frame = document.createElement('iframe');
+	// The video only plays on approved sites, so Vimeo must see which site the visitor came from.
+	// This is set before the address so that it applies to the first request.
+	frame.referrerPolicy = 'strict-origin-when-cross-origin';
+	frame.allow = 'autoplay; fullscreen; picture-in-picture';
+	frame.title = title;
+	frame.src = vimeoEmbedUrl(video, startSeconds);
 	return frame;
 }
 
@@ -110,37 +127,40 @@ function setUpTheatre(theatre: HTMLDialogElement): void {
 	});
 }
 
-/** Swaps the poster for the full interview on YouTube once the visitor presses play. */
+/** Swaps the poster for an embedded player, which loads only at this point. */
+function playInPlace(player: HTMLElement, createFrame: () => HTMLIFrameElement): void {
+	const errorMessage = player.querySelector<HTMLElement>(ERROR_SELECTOR);
+	let frame: HTMLIFrameElement;
+	try {
+		frame = createFrame();
+	} catch {
+		if (errorMessage) errorMessage.hidden = false;
+		return;
+	}
+
+	if (errorMessage) errorMessage.hidden = true;
+	pauseOtherPlayers(frame);
+	player.classList.add(PLAYING_CLASS);
+	player.append(frame);
+	frame.focus();
+	reportPlay(player.dataset.title ?? '');
+	pauseWhenOutOfView(player, () => pauseFrame(frame));
+}
+
+/** Plays the full interview on YouTube once the visitor presses play. */
 function setUpYoutubePlayer(
 	player: HTMLElement,
 	button: HTMLButtonElement,
 	videoId: string,
 	theatre: HTMLDialogElement | null,
 ): void {
-	const errorMessage = player.querySelector<HTMLElement>(ERROR_SELECTOR);
-
 	button.addEventListener('click', () => {
 		if (canUseTheatre(theatre)) {
 			openTheatre(theatre, player, videoId);
 			return;
 		}
 
-		const title = player.dataset.title ?? '';
-		let frame: HTMLIFrameElement;
-		try {
-			frame = createYoutubeFrame(videoId, title);
-		} catch {
-			if (errorMessage) errorMessage.hidden = false;
-			return;
-		}
-
-		if (errorMessage) errorMessage.hidden = true;
-		pauseOtherPlayers(frame);
-		player.classList.add(PLAYING_CLASS);
-		player.append(frame);
-		frame.focus();
-		reportPlay(title);
-		pauseWhenOutOfView(player, () => pauseYoutubeFrame(frame));
+		playInPlace(player, () => createYoutubeFrame(videoId, player.dataset.title ?? ''));
 	});
 }
 
@@ -176,8 +196,17 @@ function setUpPlayer(player: HTMLElement, theatre: HTMLDialogElement | null): vo
 		return;
 	}
 
-	const src = player.dataset.src;
 	const startSeconds = Number(player.dataset.start ?? 0);
+	const vimeoId = player.dataset.vimeoId;
+	if (vimeoId !== undefined) {
+		const video = { id: vimeoId, privacyHash: player.dataset.vimeoHash };
+		button.addEventListener('click', () => {
+			playInPlace(player, () => createVimeoFrame(video, startSeconds, player.dataset.title ?? ''));
+		});
+		return;
+	}
+
+	const src = player.dataset.src;
 	if (!src || !Number.isFinite(startSeconds)) return;
 
 	button.addEventListener('click', () => {
