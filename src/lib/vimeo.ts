@@ -3,6 +3,27 @@ export const VIMEO_EMBED_ORIGIN = 'https://player.vimeo.com';
 const VIMEO_VIDEO_ID_PATTERN = /^\d+$/;
 const VIMEO_PRIVACY_HASH_PATTERN = /^[0-9a-f]+$/i;
 
+/**
+ * Everything the player shows beyond play, the progress bar, volume and full screen. Some of these only
+ * take effect when the plan of the Vimeo account that owns the video allows it.
+ */
+const HIDDEN_PLAYER_PARTS = [
+	'title',
+	'byline',
+	'portrait',
+	'badge',
+	'vimeo_logo',
+	'pip',
+	'speed',
+	'quality_selector',
+	'cc',
+	'transcript',
+	'chapters',
+	'audio_track',
+	'chromecast',
+	'airplay',
+];
+
 export interface VimeoVideo {
 	/** The number in the video's Vimeo address. */
 	id: string;
@@ -28,6 +49,7 @@ export function vimeoEmbedUrl({ id, privacyHash }: VimeoVideo, startSeconds = 0)
 	url.searchParams.set('playsinline', '1');
 	// Asks Vimeo not to track the visitor.
 	url.searchParams.set('dnt', '1');
+	HIDDEN_PLAYER_PARTS.forEach((part) => url.searchParams.set(part, '0'));
 	if (startSeconds > 0) url.hash = `t=${startSeconds}s`;
 	return url.toString();
 }

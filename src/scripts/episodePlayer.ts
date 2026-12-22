@@ -65,7 +65,7 @@ function createVimeoFrame(video: VimeoVideo, startSeconds: number, title: string
 	// The video only plays on approved sites, so Vimeo must see which site the visitor came from.
 	// This is set before the address so that it applies to the first request.
 	frame.referrerPolicy = 'strict-origin-when-cross-origin';
-	frame.allow = 'autoplay; fullscreen; picture-in-picture';
+	frame.allow = 'autoplay; fullscreen';
 	frame.title = title;
 	frame.src = vimeoEmbedUrl(video, startSeconds);
 	return frame;
