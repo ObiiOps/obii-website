@@ -16,6 +16,18 @@ describe('vimeoEmbedUrl', () => {
 		assert.equal(url.hash, '#t=637s');
 	});
 
+	it('hides the author details and the extra controls, but keeps the basic controls', () => {
+		const { searchParams } = new URL(vimeoEmbedUrl({ id: SAMPLE_ID }));
+		const hidden = [...searchParams].filter(([, value]) => value === '0').map(([name]) => name);
+
+		assert.deepEqual(hidden.sort(), [
+			'airplay', 'audio_track', 'badge', 'byline', 'cc', 'chapters', 'chromecast', 'pip',
+			'portrait', 'quality_selector', 'speed', 'title', 'transcript', 'vimeo_logo',
+		]);
+		assert.equal(searchParams.has('controls'), false);
+		assert.equal(searchParams.has('background'), false);
+	});
+
 	it('adds the privacy hash only when the video has one', () => {
 		assert.equal(new URL(vimeoEmbedUrl({ id: SAMPLE_ID, privacyHash: 'abc123' })).searchParams.get('h'), 'abc123');
 		assert.equal(new URL(vimeoEmbedUrl({ id: SAMPLE_ID, privacyHash: '' })).searchParams.has('h'), false);
